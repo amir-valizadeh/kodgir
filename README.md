@@ -14,7 +14,7 @@
 [![GitHub Release](https://img.shields.io/github/v/release/amir-valizadeh/kodgir?label=Release&color=14B8A6)](https://github.com/amir-valizadeh/kodgir/releases/latest)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://github.com/amir-valizadeh/kodgir/releases/latest)
 [![100% Offline](https://img.shields.io/badge/Privacy-100%25%20Offline-064E3B.svg)](#privacy--security)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-Scan%20Report-394EFF?logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/87ff4b6bff36e232183cd001c7a81887452747382c8def497e230d0938f014ac)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-Scan%20Report-394EFF?logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/f9109383ed5a9b3b981f7c051ec791e9fe47c02fd6351dd9a3b4a2d0fe024df7)
 [![F-Droid RFP #5023](https://img.shields.io/badge/F--Droid-RFP%20%235023-1976D2?logo=f-droid&logoColor=white)](https://gitlab.com/fdroid/rfp/-/issues/5023)
 
 [![Install with Obtainium](https://img.shields.io/badge/Install%20with-Obtainium-7C3AED?style=for-the-badge)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.amirvalizadeh.kodgir%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Famir-valizadeh%2Fkodgir%22%2C%22author%22%3A%22amir-valizadeh%22%2C%22name%22%3A%22Kodgir%22%7D)
@@ -125,8 +125,8 @@ Verify the SHA-256 fingerprint of the official release certificate before instal
 - **Package ID:** `io.github.amirvalizadeh.kodgir`
 - **Signer:** `CN=Amir Valizadeh, O=Kodgir, C=IR`
 - **Signing Certificate SHA-256:** `8889e8730e8e8a18c23150b839a20a0f6159458c433a28c860c16478a02fc97e`
-- **APK SHA-256 (`v1.0.0`):** `87ff4b6bff36e232183cd001c7a81887452747382c8def497e230d0938f014ac`
-- **VirusTotal Report (`v1.0.0`):** [View VirusTotal Scan](https://www.virustotal.com/gui/file/87ff4b6bff36e232183cd001c7a81887452747382c8def497e230d0938f014ac)
+- **APK SHA-256 (`v1.0.1`):** `f9109383ed5a9b3b981f7c051ec791e9fe47c02fd6351dd9a3b4a2d0fe024df7`
+- **VirusTotal Report (`v1.0.1`):** [View VirusTotal Scan](https://www.virustotal.com/gui/file/f9109383ed5a9b3b981f7c051ec791e9fe47c02fd6351dd9a3b4a2d0fe024df7)
 
 ---
 
