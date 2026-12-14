@@ -1,15 +1,19 @@
 <div align="center">
 
-<img src="fastlane/metadata/android/fa-IR/images/icon.png" alt="Kodgir Icon" width="128" height="128" />
+**English** | [فارسی (Persian)](README.fa.md)
 
-# کدگیر (Kodgir)
+<br />
 
-**کپی خودکار رمز پویا و کد تایید پیامکی در اندروید | Offline Persian & English Android OTP Auto-Copier**
+<img src="fastlane/metadata/android/en-US/images/icon.png" alt="Kodgir Icon" width="128" height="128" />
+
+# Kodgir (کدگیر)
+
+**Lightweight, 100% Offline Persian & English Android OTP Auto-Copier**
 
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-0F766E.svg)](LICENSE)
 [![GitHub Release](https://img.shields.io/github/v/release/amir-valizadeh/kodgir?label=Release&color=14B8A6)](https://github.com/amir-valizadeh/kodgir/releases/latest)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://github.com/amir-valizadeh/kodgir/releases/latest)
-[![100% Offline](https://img.shields.io/badge/Privacy-100%25%20Offline-064E3B.svg)](#امنیت-و-حریم-خصوصی--privacy--security)
+[![100% Offline](https://img.shields.io/badge/Privacy-100%25%20Offline-064E3B.svg)](#privacy--security)
 [![F-Droid RFP #5023](https://img.shields.io/badge/F--Droid-RFP%20%235023-1976D2?logo=f-droid&logoColor=white)](https://gitlab.com/fdroid/rfp/-/issues/5023)
 
 [![Install with Obtainium](https://img.shields.io/badge/Install%20with-Obtainium-7C3AED?style=for-the-badge)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.amirvalizadeh.kodgir%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Famir-valizadeh%2Fkodgir%22%2C%22author%22%3A%22amir-valizadeh%22%2C%22name%22%3A%22Kodgir%22%7D)
@@ -23,35 +27,33 @@
 
 ---
 
-## معرفی / Overview
+## Overview
 
-**کدگیر (Kodgir)** یک اپلیکیشن سبک، متن‌باز (FOSS) و **۱۰۰٪ آفلاین** برای اندروید (ساخته‌شده با Kotlin و Jetpack Compose) است که به محض دریافت پیامک یا اعلان، **کپی خودکار رمز پویا**، **رمز دوم** بانکی و **کد تایید پیامکی** فارسی و انگلیسی را انجام می‌دهد و کد را در کلیپ‌بورد گوشی قرار می‌دهد.
-
-**Kodgir** is a lightweight, 100% offline, open-source **Persian OTP auto copy** and English verification code extractor for Android. It reads incoming SMS and messenger notifications locally via Android's `NotificationListenerService` and copies the OTP straight to your clipboard — with zero internet access, no ads, and no telemetry.
+**Kodgir** is a fast, open-source (GPL-3.0), **100% offline** Android utility built with Kotlin and Jetpack Compose (Material 3). It listens to incoming notifications locally via `NotificationListenerService` and automatically extracts **Persian and English OTP / verification codes** and **Iranian banking dynamic passwords (رمز پویا)** straight to your clipboard — with zero internet access, zero telemetry, and no ads.
 
 ---
 
-## دانلود و نصب / Download & Install
+## Download & Install
 
-- **Obtainium (نصب و آپدیت خودکار مستقیم از گیت‌هاب):**
-  [نصب تک‌کلیکی با Obtainium / 1-Click Install in Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.amirvalizadeh.kodgir%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Famir-valizadeh%2Fkodgir%22%2C%22author%22%3A%22amir-valizadeh%22%2C%22name%22%3A%22Kodgir%22%7D)
-- **GitHub Releases:** دریافت مستقیم فایل APK امضاشده از صفحه [Releases](https://github.com/amir-valizadeh/kodgir/releases/latest).
-- **F-Droid:** درخواست ثبت در مخزن رسمی F-Droid در حال بررسی است ([RFP #5023](https://gitlab.com/fdroid/rfp/-/issues/5023)).
+- **Obtainium (Recommended for auto-updates from GitHub):**
+  [1-Click Install in Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.amirvalizadeh.kodgir%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Famir-valizadeh%2Fkodgir%22%2C%22author%22%3A%22amir-valizadeh%22%2C%22name%22%3A%22Kodgir%22%7D)
+- **GitHub Releases:** Download the signed APK (`kodgir-v1.0.0.apk`) directly from [Releases](https://github.com/amir-valizadeh/kodgir/releases/latest).
+- **F-Droid:** Inclusion request is under review at [F-Droid RFP #5023](https://gitlab.com/fdroid/rfp/-/issues/5023).
 
 ---
 
-## تصاویر برنامه / Screenshots
+## Screenshots
 
 <div align="center">
 <table>
   <tr>
     <td align="center">
-      <img src="fastlane/metadata/android/fa-IR/images/phoneScreenshots/1.png" alt="وضعیت فعال سرویس و تاریخچه کدها" width="270" /><br />
-      <sub><b>وضعیت فعال و مدیریت پس‌زمینه</b></sub>
+      <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Active Status & Auto-Copy Control" width="270" /><br />
+      <sub><b>Active Status & Background Control</b></sub>
     </td>
     <td align="center">
-      <img src="fastlane/metadata/android/fa-IR/images/phoneScreenshots/2.png" alt="آزمایشگر زنده پیامک (Sandbox)" width="270" /><br />
-      <sub><b>آزمایشگر زنده پیامک (Sandbox)</b></sub>
+      <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Live SMS Sandbox Tester" width="270" /><br />
+      <sub><b>Live SMS Sandbox Tester</b></sub>
     </td>
   </tr>
 </table>
@@ -59,70 +61,65 @@
 
 ---
 
-## ویژگی‌ها / Features
+## Features
 
-- **کپی خودکار رمز پویا و رمز دوم بانک‌های ایرانی:** سازگار با قالب پیامک‌های بانکی ایران از جمله **بانک سامان**، **بانک ملت**، ملی، پاسارگاد، صادرات، تجارت و پیامک‌های کد ورود سرویس‌های فارسی و انگلیسی.
-- **پشتیبانی هوشمند فارسی و انگلیسی (`OtpExtractor`):**
-  - تبدیل خودکار ارقام فارسی (`۰-۹`) و عربی (`٠-٩`) به ارقام انگلیسی (`0-9`).
-  - تشخیص اولویت‌دار با کلیدواژه‌های فارسی (`رمز پویا`، `رمز دوم`، `کد تایید`، `کد ورود`، `رمز`، `کد`...) و انگلیسی (`OTP`, `PIN`, `code`, `verification`, `passcode`, `password`).
-  - حذف خودکار ساعت، تاریخ شمسی و میلادی، شماره موبایل (`09...`، `+98...`، `989...`) و مبالغ بانکی (`ریال`، `تومان`، `مبلغ`، `مانده` و اعداد دارای جداکننده هزارگان) برای جلوگیری از کپی اشتباه.
-- **شنود اعلان‌ها در پس‌زمینه (`NotificationListenerService`):**
-  - استخراج از `title`، `text`، `bigText` و آخرین پیام در رشته‌های پیامکی انباشته (`MessagingStyle` / `InboxStyle`) در Samsung Messages و Google Messages.
-  - جلوگیری از کپی تکراری یک کد یکسان در بازه ۱۰ ثانیه.
-- **رابط کاربری Material 3 راست‌به‌چپ (RTL):** تاریخچه ۱۵ کد اخیر با کپی تک‌لمسی، سوییچ فعال/غیرفعال و آزمایشگر زنده پیامک (Sandbox Tester).
-- **آماده برای F-Droid:** بدون کتابخانه اختصاصی (Zero proprietary blobs)، غیرفعال بودن `dependenciesInfo`، `allowBackup="false"` و متادیتای کامل Fastlane (`fa-IR` و `en-US`).
-
----
-
-## امنیت و حریم خصوصی / Privacy & Security
-
-- **کاملاً آفلاین (Zero `INTERNET` Permission):** مجوز اینترنت در `AndroidManifest.xml` وجود ندارد؛ هیچ داده‌ای نمی‌تواند از گوشی شما خارج شود.
-- **بدون دسترسی `READ_SMS`:** کدگیر تنها از دسترسی استاندارد اعلان (`NotificationListenerService`) استفاده می‌کند و به آرشیو پیامک‌های قدیمی شما دسترسی ندارد.
-- **بدون ردیاب و بکاپ ابری:** بدون آنالیتیکس، بدون تبلیغات و با `android:allowBackup="false"`.
+- **Smart Persian & English OTP Parser (`OtpExtractor`):**
+  - **Normalization:** Converts Persian (`۰–۹`) and Arabic-Indic (`٠–٩`) digits to standard ASCII `0–9`, normalizes Arabic letter variants (`ي`/`ك`), and strips ZWNJ/bidi control characters.
+  - **Strict Noise Filtering:** Ignores timestamps (`HH:MM`, `HH:MM:SS`), Jalali & Gregorian dates (`1403/09/24`, `2026-12-14`), Iranian phone numbers (`09...`, `+98...`, `989...`), thousand-separated amounts, and currency terms (`ریال`, `تومان`, `مانده`, `مبلغ`, `amount`, `balance`).
+  - **Keyword-Anchored Priority:** Extracts 4–8 digit codes anchored to Persian keywords (`رمز پویا`, `رمز دوم`, `کد تایید`, `کد ورود`, `کد فعالسازی`, `کد احراز`, `شناسه ورود`, `رمز`, `کد`) and English keywords (`OTP`, `PIN`, `code`, `verification`, `passcode`, `password`), with a safe fallback for short non-banking messages (< 120 chars).
+- **Real-Time Background Listener (`NotificationListenerService`):**
+  - Reads `android.title`, `android.text`, and `android.bigText`, plus the newest entry in stacked `MessagingStyle` (`EXTRA_MESSAGES`) and `InboxStyle` (`EXTRA_TEXT_LINES`) threads used by Samsung Messages and Google Messages.
+  - Ignores duplicate notifications for the same OTP within a 10-second window.
+  - Automatically requests service rebinding (`onListenerDisconnected` -> `requestRebind`).
+- **Material 3 RTL Interface:**
+  - Notification Access status banner with Android 13+ Restricted Settings guidance and App Info shortcut.
+  - Master auto-copy toggle, last 15 extracted codes persisted locally via DataStore Preferences with one-tap copy, and a built-in Live Sandbox Tester.
+- **F-Droid Ready:** 100% FOSS dependencies, `dependenciesInfo` disabled, `android:allowBackup="false"`, and full `en-US` & `fa-IR` Fastlane metadata.
 
 ---
 
-## راهنمای سامسونگ و شیائومی / Samsung One UI & Xiaomi HyperOS Setup
+## Privacy & Security
 
-در اندروید ۱۳ و بالاتر (به‌ویژه در **Samsung One UI** و **Xiaomi HyperOS / MIUI**)، هنگام نصب مستقیم APK دو نکته را رعایت کنید:
-
-1. **خطای Restricted Settings هنگام فعال‌سازی دسترسی اعلان:**
-   اگر گزینه دسترسی اعلان برای کدگیر خاکستری/غیرفعال بود، یک بار روی آن بزنید تا پیام محدودیت نمایش داده شود؛ سپس از دکمه **App Info → منوی سه‌نقطه (⋮) → Allow restricted settings** مجوز را باز کنید و دوباره دسترسی اعلان را فعال نمایید.
-2. **جلوگیری از بسته شدن در پس‌زمینه:**
-   - در **Samsung One UI:** برنامه را از لیست *Deep Sleeping Apps* خارج کرده و باتری را روی **Unrestricted** بگذارید.
-   - در **Xiaomi HyperOS / MIUI:** در *Battery saver* گزینه **No restrictions** را انتخاب کرده و در صورت نیاز **Autostart** را فعال کنید.
+- **Zero `INTERNET` Permission:** Kodgir cannot make network requests; all parsing happens strictly on-device.
+- **Zero `READ_SMS` Permission:** Only incoming notifications you explicitly allow via Android's Notification Access are inspected.
+- **No Cloud Backups or Trackers:** `android:allowBackup="false"`, zero analytics, zero ads.
 
 ---
 
-## پرسش‌های متداول / FAQ
+## Samsung One UI & Xiaomi HyperOS Setup
+
+When installing an APK outside an app store on Android 13+ (especially **Samsung One UI** and **Xiaomi HyperOS / MIUI**):
+
+1. **Google Play Protect / Auto Blocker during APK install:**
+   - Because the app is signed with an independent developer key (`kodgir-release.jks`), Play Protect may show a prompt: tap **More details → Install anyway**.
+   - On One UI 6.1+, if sideloading is blocked, temporarily disable **Settings → Security and privacy → Auto Blocker** during installation.
+2. **Restricted Settings for Notification Access:**
+   - If Kodgir is greyed out in Notification Access, tap it once to trigger the restriction dialog, then tap **App Info → ⋮ (top menu) → Allow restricted settings**, and enable Notification Access.
+3. **Keep Running in Background:**
+   - **Samsung One UI:** Set Battery to **Unrestricted** and exclude Kodgir from *Deep Sleeping Apps*.
+   - **Xiaomi HyperOS / MIUI:** Set Battery saver to **No restrictions** and enable **Autostart** if needed.
+
+---
+
+## FAQ
 
 <details>
-<summary><strong>آیا کدگیر به اینترنت یا پیامک‌های قبلی من دسترسی دارد؟ / Does Kodgir access the internet or my SMS inbox?</strong></summary>
+<summary><strong>Does Kodgir access the internet or my SMS inbox?</strong></summary>
 
-خیر. کدگیر هیچ مجوز اینترنت (`INTERNET`) و هیچ مجوز خواندن پیامک (`READ_SMS`) ندارد. تنها اعلان‌های ورودی پس از فعال‌سازی شما به صورت محلی روی دستگاه پردازش می‌شوند.
-
-No. Kodgir declares zero `INTERNET` and zero `READ_SMS` permissions. Only incoming notifications are processed strictly on-device.
+No. Kodgir declares zero `INTERNET` and zero `READ_SMS` permissions. It only processes incoming notifications locally on your device.
 </details>
 
 <details>
-<summary><strong>آیا رمز پویا و رمز دوم بانک‌هایی مثل بانک سامان و بانک ملت را درست تشخیص می‌دهد؟ / Does it handle Iranian bank dynamic passwords (رمز پویا)?</strong></summary>
+<summary><strong>Does it work with Iranian bank dynamic passwords (رمز پویا)?</strong></summary>
 
-بله. موتور تحلیل‌گر برنامه مبالغ ریال/تومان، تاریخ، ساعت و شماره موبایل را فیلتر می‌کند و عدد مرتبط با کلیدواژه‌هایی مثل «رمز پویا»، «رمز دوم» و «کد تایید» را با تبدیل ارقام فارسی به انگلیسی استخراج و کپی می‌کند.
-
-Yes. `OtpExtractor` filters out Rial/Toman amounts, dates, timestamps, and phone numbers, then normalizes Persian/Arabic digits and extracts the code associated with keywords like `رمز پویا`, `رمز دوم`, `کد تایید`, or `OTP`.
-</details>
-
-<details>
-<summary><strong>چرا در صفحه دانلود یا نصب F-Droid یا Obtainium را پیشنهاد می‌دهید؟ / Why Obtainium or F-Droid?</strong></summary>
-
-با **Obtainium** می‌توانید نسخه‌های امضاشده را مستقیماً از GitHub Releases دریافت و آپدیت کنید، و با ثبت در **F-Droid** (RFP #5023) کد منبع به‌صورت مستقل توسط F-Droid بیلد و منتشر می‌شود.
+Yes. `OtpExtractor` filters out Rial/Toman amounts, dates, timestamps, and phone numbers, converts Persian/Arabic digits to English, and accurately extracts the code next to keywords like `رمز پویا`, `رمز دوم`, `کد تایید`, and `رمز`.
 </details>
 
 ---
 
-## تایید اصالت فایل نصبی / Signing Verification
+## Signing Verification
 
-پیش از نصب فایل APK می‌توانید اثر انگشت SHA-256 گواهی امضای رسمی کدگیر را بررسی کنید:
+Verify the SHA-256 fingerprint of the official release certificate before installing:
 
 - **Package ID:** `io.github.amirvalizadeh.kodgir`
 - **Signer:** `CN=Amir Valizadeh, O=Kodgir, C=IR`
@@ -130,13 +127,13 @@ Yes. `OtpExtractor` filters out Rial/Toman amounts, dates, timestamps, and phone
 
 ---
 
-## ساخت از سورس / Building from Source
+## Building from Source
 
 ```bash
 ./gradlew testDebugUnitTest assembleRelease
 ```
 
-برای امضای نسخه Release با کلید اختصاصی خودتان، فایل `keystore.properties` را در ریشه پروژه بسازید (این فایل در `.gitignore` قرار دارد):
+To sign a release APK locally, create `keystore.properties` in the project root (gitignored):
 
 ```properties
 storeFile=/path/to/kodgir-release.jks
@@ -145,8 +142,6 @@ keyAlias=kodgir
 keyPassword=YOUR_KEY_PASSWORD
 ```
 
----
-
-## مجوز / License
+## License
 
 [GNU General Public License v3.0 (GPL-3.0)](LICENSE)
