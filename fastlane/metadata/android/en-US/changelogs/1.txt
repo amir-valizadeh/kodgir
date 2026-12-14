@@ -1,0 +1,5 @@
+Initial release:
+- Real-time Persian & English OTP extraction from notifications
+- Smart noise filtering for banking amounts, dates, timestamps, and phone numbers
+- Samsung/Xiaomi stacked notification support and Material 3 RTL interface
+- Local history (last 15 codes) and live Sandbox tester

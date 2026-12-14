@@ -1,0 +1,9 @@
+Kodgir is a lightweight, 100% offline, open-source Android utility that automatically extracts verification codes and dynamic banking passwords (OTP) from incoming notifications and copies them to the clipboard.
+
+Features:
+* Real-time NotificationListenerService supporting multi-line BigText and stacked MessagingStyle threads (Samsung Messages, Google Messages, messaging apps).
+* Smart Persian and English parser: normalizes Persian/Arabic digits and filters out timestamps, Jalali/Gregorian dates, Iranian phone numbers, and currency amounts (Rial/Toman) to avoid false positives.
+* 10-second duplicate code suppression.
+* Local history of the last 15 extracted codes with one-tap copy.
+* Built-in live SMS sandbox tester.
+* Zero internet permission, no trackers, no analytics, and cloud backup disabled.

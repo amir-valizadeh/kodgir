@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft outer shield / card -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,24 L76,32 C78.2,32.8 79.5,34.8 79.5,37.1 L79.5,55.5 C79.5,69.5 68.8,79.8 55.6,83.8 C54.6,84.1 53.4,84.1 52.4,83.8 C39.2,79.8 28.5,69.5 28.5,55.5 L28.5,37.1 C28.5,34.8 29.8,32.8 32,32 Z" />
+
+    <!-- Inner emerald pill representing an OTP badge -->
+    <path
+        android:fillColor="#0F766E"
+        android:pathData="M37,43.5 L71,43.5 A4.5,4.5 0 0 1 75.5,48 L75.5,53 A4.5,4.5 0 0 1 71,57.5 L37,57.5 A4.5,4.5 0 0 1 32.5,53 L32.5,48 A4.5,4.5 0 0 1 37,43.5 Z" />
+
+    <!-- Four crisp OTP digits (dots) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,50.5 m-2.3,0 a2.3,2.3 0 1,0 4.6,0 a2.3,2.3 0 1,0 -4.6,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M49.3,50.5 m-2.3,0 a2.3,2.3 0 1,0 4.6,0 a2.3,2.3 0 1,0 -4.6,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M58.7,50.5 m-2.3,0 a2.3,2.3 0 1,0 4.6,0 a2.3,2.3 0 1,0 -4.6,0" />
+    <path
+        android:fillColor="#99F6E4"
+        android:pathData="M68,50.5 m-2.3,0 a2.3,2.3 0 1,0 4.6,0 a2.3,2.3 0 1,0 -4.6,0" />
+
+    <!-- Checkmark below OTP pill signifying instant copy -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M44.5,67.5 L51,73.5 L64,61.5"
+        android:strokeColor="#0F766E"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.5" />
+</vector>
