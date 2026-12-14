@@ -40,6 +40,25 @@
 
 ---
 
+## تصاویر برنامه / Screenshots
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center">
+      <img src="fastlane/metadata/android/fa-IR/images/phoneScreenshots/1.png" alt="وضعیت فعال سرویس و تاریخچه کدها" width="270" /><br />
+      <sub><b>وضعیت فعال و مدیریت پس‌زمینه</b></sub>
+    </td>
+    <td align="center">
+      <img src="fastlane/metadata/android/fa-IR/images/phoneScreenshots/2.png" alt="آزمایشگر زنده پیامک (Sandbox)" width="270" /><br />
+      <sub><b>آزمایشگر زنده پیامک (Sandbox)</b></sub>
+    </td>
+  </tr>
+</table>
+</div>
+
+---
+
 ## ویژگی‌ها / Features
 
 - **کپی خودکار رمز پویا و رمز دوم بانک‌های ایرانی:** سازگار با قالب پیامک‌های بانکی ایران از جمله **بانک سامان**، **بانک ملت**، ملی، پاسارگاد، صادرات، تجارت و پیامک‌های کد ورود سرویس‌های فارسی و انگلیسی.

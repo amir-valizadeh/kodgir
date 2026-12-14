@@ -608,7 +608,8 @@ private fun RecentCodeRow(
             }
             FilledTonalButton(
                 onClick = onCopy,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
             ) {
                 Icon(
                     imageVector = if (justCopied) AppIcons.Check else AppIcons.Copy,
@@ -616,7 +617,11 @@ private fun RecentCodeRow(
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(if (justCopied) "کپی شد" else "کپی")
+                Text(
+                    text = if (justCopied) "کپی شد" else "کپی",
+                    maxLines = 1,
+                    softWrap = false
+                )
             }
         }
     }
@@ -707,40 +712,50 @@ private fun SandboxTesterCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 14.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.weight(1f),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "کد استخراج‌شده:",
-                                    style = MaterialTheme.typography.bodyMedium
+                                    text = "کد:",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                     Text(
                                         text = extractedCode,
                                         style = MaterialTheme.typography.titleLarge.copy(
-                                            letterSpacing = 2.sp
+                                            letterSpacing = 1.5.sp
                                         ),
                                         fontFamily = FontFamily.Monospace,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = MaterialTheme.colorScheme.primary,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
                             FilledTonalButton(
                                 onClick = { onCopyCode(extractedCode) },
-                                shape = RoundedCornerShape(10.dp)
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                             ) {
                                 Icon(
                                     imageVector = if (justCopied) AppIcons.Check else AppIcons.Copy,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp)
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(if (justCopied) "کپی شد" else "کپی")
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = if (justCopied) "کپی شد" else "کپی",
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
                             }
                         }
                     } else {
