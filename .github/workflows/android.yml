@@ -29,12 +29,13 @@ jobs:
         run: ./gradlew testDebugUnitTest
 
       - name: Decode release keystore (if configured)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > release-keystore.jks
-          echo "KEYSTORE_FILE=$GITHUB_WORKSPACE/release-keystore.jks" >> "$GITHUB_ENV"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > release-keystore.jks
+            echo "KEYSTORE_FILE=$GITHUB_WORKSPACE/release-keystore.jks" >> "$GITHUB_ENV"
+          fi
 
       - name: Build release APK
         env:
@@ -43,15 +44,21 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew assembleRelease
 
+      - name: Prepare release artifact
+        run: |
+          mkdir -p dist
+          APK_PATH=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
+          cp "$APK_PATH" "dist/kodgir-${GITHUB_REF_NAME}.apk"
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: kodgir-release-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: dist/*.apk
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/release/*.apk
+          files: dist/*.apk
           generate_release_notes: true
