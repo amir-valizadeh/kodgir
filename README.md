@@ -43,6 +43,13 @@ keyAlias=kodgir
 keyPassword=YOUR_KEY_PASSWORD
 ```
 
+## تایید اصالت فایل نصبی / Signing Verification
+
+برای اطمینان از عدم دستکاری فایل APK، پیش از نصب می‌توانید اثر انگشت SHA-256 گواهی امضای رسمی را بررسی کنید:
+
+- **Signer:** `CN=Amir Valizadeh, O=Kodgir, C=IR`
+- **SHA-256:** `8889e8730e8e8a18c23150b839a20a0f6159458c433a28c860c16478a02fc97e`
+
 ## مجوز / License
 
-[MIT License](LICENSE)
+[GNU General Public License v3.0 (GPL-3.0)](LICENSE)
