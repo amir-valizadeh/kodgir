@@ -1,0 +1,4 @@
+Release 1.0.1:
+- Fix Sandbox Copy button text wrapping in RTL layout
+- Add Fastlane icon, feature graphic, and phone screenshots
+- Add dedicated English and Persian READMEs with VirusTotal verification link
