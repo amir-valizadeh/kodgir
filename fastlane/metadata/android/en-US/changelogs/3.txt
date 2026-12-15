@@ -1,0 +1,3 @@
+Release 1.0.2:
+- Add Gradle wrapper distributionSha256Sum for F-Droid reproducible build verification
+- Update README badges with verified 0/67 clean VirusTotal scan
