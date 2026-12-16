@@ -66,6 +66,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -138,9 +139,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val darkTheme = isSystemInDarkTheme()
             MaterialTheme(colorScheme = if (darkTheme) EmeraldDarkColors else EmeraldLightColors) {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    KodgirScreen()
-                }
+                KodgirScreen()
             }
         }
     }
@@ -178,8 +177,11 @@ private fun KodgirScreen() {
     val recentCodes by OtpStore.recentCodesFlow(context)
         .collectAsStateWithLifecycle(initialValue = emptyList())
 
-    var sandboxInput by rememberSaveable { mutableStateOf(DEFAULT_SAMAN_SAMPLE) }
-    var testedCode by rememberSaveable { mutableStateOf<String?>(OtpExtractor.extract(DEFAULT_SAMAN_SAMPLE)) }
+    val initialSample = remember {
+        if (Locale.getDefault().language == "fa") DEFAULT_SAMAN_SAMPLE else DEFAULT_ENGLISH_SAMPLE
+    }
+    var sandboxInput by rememberSaveable { mutableStateOf(initialSample) }
+    var testedCode by rememberSaveable { mutableStateOf<String?>(OtpExtractor.extract(initialSample)) }
     var hasTested by rememberSaveable { mutableStateOf(true) }
     var copiedFeedbackKey by remember { mutableStateOf<String?>(null) }
 
@@ -200,12 +202,12 @@ private fun KodgirScreen() {
                 title = {
                     Column {
                         Text(
-                            text = "کدگیر",
+                            text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "کپی خودکار کد تایید",
+                            text = stringResource(R.string.top_bar_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -266,7 +268,7 @@ private fun KodgirScreen() {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "تاریخچه کدهای اخیر (${recentCodes.size}/15)",
+                        text = stringResource(R.string.history_header, recentCodes.size),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -281,7 +283,7 @@ private fun KodgirScreen() {
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("پاک کردن")
+                            Text(stringResource(R.string.btn_clear))
                         }
                     }
                 }
@@ -296,7 +298,7 @@ private fun KodgirScreen() {
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
                     ) {
                         Text(
-                            text = "هنوز کدی از اعلان‌ها دریافت نشده است. با دریافت اولین پیامک حاوی رمز، کد به‌صورت خودکار اینجا و در کلیپ‌بورد قرار می‌گیرد.",
+                            text = stringResource(R.string.history_empty),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(16.dp)
@@ -364,9 +366,9 @@ private fun StatusPill(active: Boolean, hasAccess: Boolean) {
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val label = when {
-        !hasAccess -> "نیاز به مجوز"
-        active -> "فعال"
-        else -> "متوقف"
+        !hasAccess -> stringResource(R.string.status_needs_permission)
+        active -> stringResource(R.string.status_active)
+        else -> stringResource(R.string.status_paused)
     }
 
     Surface(
@@ -449,16 +451,16 @@ private fun HeroStatusCard(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (hasAccess) "دسترسی به اعلان‌ها فعال است" else "دسترسی به اعلان‌ها غیرفعال است",
+                        text = stringResource(
+                            if (hasAccess) R.string.access_enabled_title else R.string.access_disabled_title
+                        ),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = if (hasAccess) {
-                            "کدهای پیامکی و بانکی حتی هنگام بسته بودن برنامه شناسایی می‌شوند."
-                        } else {
-                            "برای خواندن کدهای پیامکی و کپی خودکار در کلیپ‌بورد، مجوز اعلان را روشن کنید."
-                        },
+                        text = stringResource(
+                            if (hasAccess) R.string.access_enabled_desc else R.string.access_disabled_desc
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = contentColor.copy(alpha = 0.85f)
                     )
@@ -478,12 +480,14 @@ private fun HeroStatusCard(
                             .padding(end = 12.dp)
                     ) {
                         Text(
-                            text = "کپی خودکار در کلیپ‌بورد",
+                            text = stringResource(R.string.auto_copy_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = if (autoCopyEnabled) "کدها بلافاصله کپی و با پیام کوتاه اعلام می‌شوند" else "ذخیره و کپی خودکار موقتاً متوقف است",
+                            text = stringResource(
+                                if (autoCopyEnabled) R.string.auto_copy_enabled_desc else R.string.auto_copy_disabled_desc
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = contentColor.copy(alpha = 0.8f)
                         )
@@ -505,12 +509,14 @@ private fun HeroStatusCard(
                             .padding(end = 12.dp)
                     ) {
                         Text(
-                            text = "پاک‌سازی خودکار کلیپ‌بورد (۲ دقیقه)",
+                            text = stringResource(R.string.auto_clear_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = if (autoClearEnabled) "کد تایید ۲ دقیقه پس از کپی از کلیپ‌بورد پاک می‌شود" else "حذف خودکار کد از کلیپ‌بورد برای امنیت بیشتر",
+                            text = stringResource(
+                                if (autoClearEnabled) R.string.auto_clear_enabled_desc else R.string.auto_clear_disabled_desc
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = contentColor.copy(alpha = 0.8f)
                         )
@@ -533,18 +539,18 @@ private fun HeroStatusCard(
                             contentColor = containerColor
                         )
                     ) {
-                        Text("فعال‌سازی دسترسی")
+                        Text(stringResource(R.string.btn_enable_access))
                     }
                     OutlinedButton(
                         onClick = onOpenAppInfo,
                         border = BorderStroke(1.dp, contentColor.copy(alpha = 0.5f)),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = contentColor)
                     ) {
-                        Text("App Info")
+                        Text(stringResource(R.string.btn_app_info))
                     }
                 }
                 Text(
-                    text = "راهنمای سامسونگ و شیائومی (اندروید ۱۳+): اگر گزینه در لیست خاکستری بود، ابتدا یک بار روی آن بزنید تا پیام محدودیت نمایش داده شود؛ سپس وارد App Info شوید، منوی سه‌نقطه بالا را بزنید و «Allow restricted settings» را فعال کنید.",
+                    text = stringResource(R.string.restricted_settings_tip),
                     style = MaterialTheme.typography.bodySmall,
                     color = contentColor.copy(alpha = 0.85f)
                 )
@@ -575,17 +581,17 @@ private fun BatteryOptimizationCard(
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "عملکرد پایدار در سامسونگ و شیائومی",
+                    text = stringResource(R.string.battery_tip_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "برای جلوگیری از خوابیدن سرویس در پس‌زمینه (Deep Sleeping Apps)، باتری برنامه را روی Unrestricted / بدون محدودیت بگذارید.",
+                    text = stringResource(R.string.battery_tip_desc),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
             FilledTonalButton(onClick = onOpenBatterySettings) {
-                Text("تنظیم")
+                Text(stringResource(R.string.btn_configure))
             }
         }
     }
@@ -653,7 +659,7 @@ private fun RecentCodeRow(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (justCopied) "کپی شد" else "کپی",
+                    text = stringResource(if (justCopied) R.string.btn_copied else R.string.btn_copy),
                     maxLines = 1,
                     softWrap = false
                 )
@@ -685,7 +691,7 @@ private fun SandboxTesterCard(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "آزمایشگر زنده پیامک (Sandbox)",
+                text = stringResource(R.string.sandbox_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -694,12 +700,12 @@ private fun SandboxTesterCard(
                 FilterChip(
                     selected = input == DEFAULT_SAMAN_SAMPLE,
                     onClick = { onSelectSample(DEFAULT_SAMAN_SAMPLE) },
-                    label = { Text("نمونه بانک سامان") }
+                    label = { Text(stringResource(R.string.sample_saman_chip)) }
                 )
                 FilterChip(
                     selected = input == DEFAULT_ENGLISH_SAMPLE,
                     onClick = { onSelectSample(DEFAULT_ENGLISH_SAMPLE) },
-                    label = { Text("نمونه انگلیسی") }
+                    label = { Text(stringResource(R.string.sample_english_chip)) }
                 )
             }
 
@@ -708,7 +714,7 @@ private fun SandboxTesterCard(
                 onValueChange = onInputChange,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
-                label = { Text("متن پیامک یا اعلان را وارد کنید") },
+                label = { Text(stringResource(R.string.sandbox_input_label)) },
                 minLines = 4,
                 maxLines = 8
             )
@@ -722,13 +728,13 @@ private fun SandboxTesterCard(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("تست استخراج")
+                    Text(stringResource(R.string.btn_test_extraction))
                 }
                 OutlinedButton(
                     onClick = onClear,
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("پاک کردن")
+                    Text(stringResource(R.string.btn_clear))
                 }
             }
 
@@ -756,7 +762,7 @@ private fun SandboxTesterCard(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "کد:",
+                                    text = stringResource(R.string.sandbox_code_label),
                                     style = MaterialTheme.typography.bodyMedium,
                                     maxLines = 1,
                                     softWrap = false
@@ -787,7 +793,7 @@ private fun SandboxTesterCard(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = if (justCopied) "کپی شد" else "کپی",
+                                    text = stringResource(if (justCopied) R.string.btn_copied else R.string.btn_copy),
                                     maxLines = 1,
                                     softWrap = false
                                 )
@@ -795,7 +801,7 @@ private fun SandboxTesterCard(
                         }
                     } else {
                         Text(
-                            text = "کد معتبری در متن یافت نشد.",
+                            text = stringResource(R.string.sandbox_no_code),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(14.dp)

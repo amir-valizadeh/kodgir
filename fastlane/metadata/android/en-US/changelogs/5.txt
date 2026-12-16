@@ -1,0 +1,2 @@
+- Added full English (en-US) and Persian (fa-IR) UI localization with automatic LTR/RTL layout direction
+- Updated English store screenshots

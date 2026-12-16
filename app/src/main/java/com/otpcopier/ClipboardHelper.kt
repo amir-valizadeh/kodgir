@@ -21,7 +21,11 @@ object ClipboardHelper {
         }.isSuccess
         if (copied && clipboard != null) {
             runCatching {
-                Toast.makeText(appContext, "کد کپی شد: $code", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    appContext,
+                    appContext.getString(R.string.toast_code_copied, code),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }

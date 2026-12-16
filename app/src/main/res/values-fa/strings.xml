@@ -1,0 +1,37 @@
+<resources>
+    <string name="app_name">کدگیر</string>
+    <string name="listener_service_label">کدگیر — کپی خودکار کد تایید</string>
+    <string name="top_bar_subtitle">کپی خودکار کد تایید</string>
+    <string name="status_needs_permission">نیاز به مجوز</string>
+    <string name="status_active">فعال</string>
+    <string name="status_paused">متوقف</string>
+    <string name="access_enabled_title">دسترسی به اعلان‌ها فعال است</string>
+    <string name="access_disabled_title">دسترسی به اعلان‌ها غیرفعال است</string>
+    <string name="access_enabled_desc">کدهای پیامکی و بانکی حتی هنگام بسته بودن برنامه شناسایی می‌شوند.</string>
+    <string name="access_disabled_desc">برای خواندن کدهای پیامکی و کپی خودکار در کلیپ‌بورد، مجوز اعلان را روشن کنید.</string>
+    <string name="auto_copy_title">کپی خودکار در کلیپ‌بورد</string>
+    <string name="auto_copy_enabled_desc">کدها بلافاصله کپی و با پیام کوتاه اعلام می‌شوند</string>
+    <string name="auto_copy_disabled_desc">ذخیره و کپی خودکار موقتاً متوقف است</string>
+    <string name="auto_clear_title">پاک‌سازی خودکار کلیپ‌بورد (۲ دقیقه)</string>
+    <string name="auto_clear_enabled_desc">کد تایید ۲ دقیقه پس از کپی از کلیپ‌بورد پاک می‌شود</string>
+    <string name="auto_clear_disabled_desc">حذف خودکار کد از کلیپ‌بورد برای امنیت بیشتر</string>
+    <string name="btn_enable_access">فعال‌سازی دسترسی</string>
+    <string name="btn_app_info">App Info</string>
+    <string name="restricted_settings_tip">راهنمای سامسونگ و شیائومی (اندروید ۱۳+): اگر گزینه در لیست خاکستری بود، ابتدا یک بار روی آن بزنید تا پیام محدودیت نمایش داده شود؛ سپس وارد App Info شوید، منوی سه‌نقطه بالا را بزنید و «Allow restricted settings» را فعال کنید.</string>
+    <string name="battery_tip_title">عملکرد پایدار در سامسونگ و شیائومی</string>
+    <string name="battery_tip_desc">برای جلوگیری از خوابیدن سرویس در پس‌زمینه (Deep Sleeping Apps)، باتری برنامه را روی Unrestricted / بدون محدودیت بگذارید.</string>
+    <string name="btn_configure">تنظیم</string>
+    <string name="history_header">تاریخچه کدهای اخیر (%1$d/15)</string>
+    <string name="btn_clear">پاک کردن</string>
+    <string name="history_empty">هنوز کدی از اعلان‌ها دریافت نشده است. با دریافت اولین پیامک حاوی رمز، کد به‌صورت خودکار اینجا و در کلیپ‌بورد قرار می‌گیرد.</string>
+    <string name="btn_copy">کپی</string>
+    <string name="btn_copied">کپی شد</string>
+    <string name="sandbox_title">آزمایشگر زنده پیامک (Sandbox)</string>
+    <string name="sample_saman_chip">نمونه بانک سامان</string>
+    <string name="sample_english_chip">نمونه انگلیسی</string>
+    <string name="sandbox_input_label">متن پیامک یا اعلان را وارد کنید</string>
+    <string name="btn_test_extraction">تست استخراج</string>
+    <string name="sandbox_code_label">کد:</string>
+    <string name="sandbox_no_code">کد معتبری در متن یافت نشد.</string>
+    <string name="toast_code_copied">کد کپی شد: %1$s</string>
+</resources>
