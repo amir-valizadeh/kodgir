@@ -21,6 +21,7 @@
 
 [![Install with Obtainium](https://img.shields.io/badge/Install%20with-Obtainium-7C3AED?style=for-the-badge)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.amirvalizadeh.kodgir%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Famir-valizadeh%2Fkodgir%22%2C%22author%22%3A%22amir-valizadeh%22%2C%22name%22%3A%22Kodgir%22%7D)
 [![Download APK](https://img.shields.io/badge/Download-Latest%20APK-0F766E?style=for-the-badge)](https://github.com/amir-valizadeh/kodgir/releases/latest)
+[![Website](https://img.shields.io/badge/Website-کدگیر-115E59?style=for-the-badge)](https://amir-valizadeh.github.io/kodgir/)
 
 <br />
 
@@ -38,10 +39,11 @@
 
 ## دانلود و نصب
 
+- **وب‌سایت رسمی کدگیر:** [amir-valizadeh.github.io/kodgir](https://amir-valizadeh.github.io/kodgir/)
 - **Obtainium (پیشنهادی برای دریافت خودکار آپدیت‌ها از گیت‌هاب):**
   [نصب تک‌کلیکی با Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.amirvalizadeh.kodgir%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Famir-valizadeh%2Fkodgir%22%2C%22author%22%3A%22amir-valizadeh%22%2C%22name%22%3A%22Kodgir%22%7D)
-- **GitHub Releases:** دانلود مستقیم فایل APK امضاشده (`kodgir-v1.0.0.apk`) از صفحه [Releases](https://github.com/amir-valizadeh/kodgir/releases/latest).
-- **F-Droid:** درخواست ثبت در مخزن رسمی F-Droid در حال بررسی است ([RFP #5023](https://gitlab.com/fdroid/rfp/-/issues/5023)).
+- **GitHub Releases:** دانلود مستقیم فایل APK امضاشده از صفحه [Releases](https://github.com/amir-valizadeh/kodgir/releases/latest).
+- **F-Droid:** درخواست ادغام در مخزن رسمی F-Droid ثبت شده است ([MR !62631](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/62631) · [RFP #5023](https://gitlab.com/fdroid/rfp/-/issues/5023)).
 
 ---
 
@@ -75,7 +77,7 @@
   - خواندن `title`، `text`، `bigText` و جدیدترین پیام در رشته‌های پیامکی انباشته (`MessagingStyle` و `InboxStyle` در Samsung Messages و Google Messages).
   - جلوگیری از کپی تکراری یک کد یکسان در بازه ۱۰ ثانیه و درخواست اتصال مجدد خودکار (`requestRebind`) در صورت قطع توسط سیستم‌عامل.
 - **رابط کاربری Material 3 راست‌به‌چپ (RTL):**
-  - نگهداری ۱۵ کد اخیر به صورت محلی همراه با دکمه کپی سریع، سوییچ فعال/غیرفعال و بخش آزمایشگر زنده پیامک (Sandbox).
+  - نگهداری ۱۵ کد اخیر به صورت محلی همراه با دکمه کپی سریع، سوییچ فعال/غیرفعال، گزینه اختیاری پاک‌سازی خودکار کلیپ‌بورد پس از ۲ دقیقه و بخش آزمایشگر زنده پیامک (Sandbox).
 
 ---
 

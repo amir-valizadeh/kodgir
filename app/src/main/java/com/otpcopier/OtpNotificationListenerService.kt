@@ -9,8 +9,10 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -19,6 +21,9 @@ class OtpNotificationListenerService : NotificationListenerService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val recentDedupeLock = Any()
     private val recentCodes = HashMap<String, Long>()
+    private var autoClearJob: Job? = null
+    @Volatile
+    private var lastCopiedCode: String? = null
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         if (sbn == null) return
@@ -55,8 +60,12 @@ class OtpNotificationListenerService : NotificationListenerService() {
         serviceScope.launch {
             if (!OtpStore.isAutoCopyEnabled(applicationContext)) return@launch
             OtpStore.addRecord(applicationContext, code, source)
+            lastCopiedCode = code
             withContext(Dispatchers.Main) {
                 ClipboardHelper.copyOtp(applicationContext, code)
+            }
+            if (OtpStore.isAutoClearClipboardEnabled(applicationContext)) {
+                scheduleClipboardClear(code)
             }
         }
     }
@@ -72,6 +81,18 @@ class OtpNotificationListenerService : NotificationListenerService() {
     override fun onDestroy() {
         super.onDestroy()
         serviceScope.cancel()
+    }
+
+    private fun scheduleClipboardClear(code: String) {
+        autoClearJob?.cancel()
+        autoClearJob = serviceScope.launch {
+            delay(AUTO_CLEAR_DELAY_MS)
+            if (lastCopiedCode == code) {
+                withContext(Dispatchers.Main) {
+                    ClipboardHelper.clearClipboard(applicationContext)
+                }
+            }
+        }
     }
 
     @Suppress("DEPRECATION")
@@ -139,5 +160,6 @@ class OtpNotificationListenerService : NotificationListenerService() {
 
     companion object {
         private const val DEDUPE_WINDOW_MS = 10_000L
+        private const val AUTO_CLEAR_DELAY_MS = 120_000L
     }
 }

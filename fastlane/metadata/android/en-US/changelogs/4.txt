@@ -1,0 +1,4 @@
+Release 1.1.0:
+- Expand OTP parser and tests for Iranian banks and services (Mellat, Melli, Pasargad, Saderat, Tejarat, Sepah, BluBank, Snapp, TAPSI, Digikala, Google, Telegram)
+- Filter masked/full card numbers and validity durations (seconds/minutes)
+- Add optional 2-minute clipboard auto-clear toggle for extra security

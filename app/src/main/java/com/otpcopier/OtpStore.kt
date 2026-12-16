@@ -27,11 +27,17 @@ object OtpStore {
 
     private const val MAX_HISTORY_SIZE = 15
     private val KEY_AUTO_COPY_ENABLED = booleanPreferencesKey("auto_copy_enabled")
+    private val KEY_AUTO_CLEAR_CLIPBOARD = booleanPreferencesKey("auto_clear_clipboard")
     private val KEY_RECENT_CODES_JSON = stringPreferencesKey("recent_codes_json")
 
     fun autoCopyEnabledFlow(context: Context): Flow<Boolean> =
         context.applicationContext.otpDataStore.data.map { prefs ->
             prefs[KEY_AUTO_COPY_ENABLED] ?: true
+        }
+
+    fun autoClearClipboardFlow(context: Context): Flow<Boolean> =
+        context.applicationContext.otpDataStore.data.map { prefs ->
+            prefs[KEY_AUTO_CLEAR_CLIPBOARD] ?: false
         }
 
     fun recentCodesFlow(context: Context): Flow<List<OtpRecord>> =
@@ -45,6 +51,15 @@ object OtpStore {
     suspend fun setAutoCopyEnabled(context: Context, enabled: Boolean) {
         context.applicationContext.otpDataStore.edit { prefs ->
             prefs[KEY_AUTO_COPY_ENABLED] = enabled
+        }
+    }
+
+    suspend fun isAutoClearClipboardEnabled(context: Context): Boolean =
+        autoClearClipboardFlow(context).first()
+
+    suspend fun setAutoClearClipboard(context: Context, enabled: Boolean) {
+        context.applicationContext.otpDataStore.edit { prefs ->
+            prefs[KEY_AUTO_CLEAR_CLIPBOARD] = enabled
         }
     }
 

@@ -19,6 +19,7 @@
 
 [![Install with Obtainium](https://img.shields.io/badge/Install%20with-Obtainium-7C3AED?style=for-the-badge)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.amirvalizadeh.kodgir%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Famir-valizadeh%2Fkodgir%22%2C%22author%22%3A%22amir-valizadeh%22%2C%22name%22%3A%22Kodgir%22%7D)
 [![Download APK](https://img.shields.io/badge/Download-Latest%20APK-0F766E?style=for-the-badge)](https://github.com/amir-valizadeh/kodgir/releases/latest)
+[![Website](https://img.shields.io/badge/Website-kodgir-115E59?style=for-the-badge)](https://amir-valizadeh.github.io/kodgir/en/)
 
 <br />
 
@@ -36,10 +37,11 @@
 
 ## Download & Install
 
+- **Official Landing Page:** [amir-valizadeh.github.io/kodgir/en](https://amir-valizadeh.github.io/kodgir/en/)
 - **Obtainium (Recommended for auto-updates from GitHub):**
   [1-Click Install in Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.amirvalizadeh.kodgir%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Famir-valizadeh%2Fkodgir%22%2C%22author%22%3A%22amir-valizadeh%22%2C%22name%22%3A%22Kodgir%22%7D)
-- **GitHub Releases:** Download the signed APK (`kodgir-v1.0.0.apk`) directly from [Releases](https://github.com/amir-valizadeh/kodgir/releases/latest).
-- **F-Droid:** Inclusion request is under review at [F-Droid RFP #5023](https://gitlab.com/fdroid/rfp/-/issues/5023).
+- **GitHub Releases:** Download the signed APK directly from [Releases](https://github.com/amir-valizadeh/kodgir/releases/latest).
+- **F-Droid:** Packaging Merge Request submitted at [fdroiddata !62631](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/62631) ([RFP #5023](https://gitlab.com/fdroid/rfp/-/issues/5023)).
 
 ---
 
@@ -74,7 +76,7 @@
   - Automatically requests service rebinding (`onListenerDisconnected` -> `requestRebind`).
 - **Material 3 RTL Interface:**
   - Notification Access status banner with Android 13+ Restricted Settings guidance and App Info shortcut.
-  - Master auto-copy toggle, last 15 extracted codes persisted locally via DataStore Preferences with one-tap copy, and a built-in Live Sandbox Tester.
+  - Master auto-copy toggle, optional 2-minute clipboard auto-clear toggle, last 15 extracted codes persisted locally via DataStore Preferences with one-tap copy, and a built-in Live Sandbox Tester.
 - **F-Droid Ready:** 100% FOSS dependencies, `dependenciesInfo` disabled, `android:allowBackup="false"`, and full `en-US` & `fa-IR` Fastlane metadata.
 
 ---

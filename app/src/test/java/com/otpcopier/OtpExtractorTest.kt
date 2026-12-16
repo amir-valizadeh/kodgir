@@ -13,6 +13,46 @@ class OtpExtractorTest {
     }
 
     @Test
+    fun iranianBanksRealFormats() {
+        // Bank Mellat (Persian digits + validity seconds + currency)
+        val mellat = "بانک ملت\nمبلغ 250,000 ریال\nرمز پویا: ۴۹۲۸۱۷\nمدت اعتبار 120 ثانیه"
+        assertEquals("492817", OtpExtractor.extract(mellat))
+
+        // Bank Pasargad (masked card number before OTP)
+        val pasargad = "بانک پاسارگاد\nکارت 5022-2910-****-1234\nمبلغ 1,200,000 ریال\nرمز دوم: 738291\n1403/09/24 14:20"
+        assertEquals("738291", OtpExtractor.extract(pasargad))
+
+        // Bank Melli
+        val melli = "بانک ملی ایران\nبرداشت از حساب با مبلغ 500,000 ریال\nرمز دوم پویا 819204"
+        assertEquals("819204", OtpExtractor.extract(melli))
+
+        // Bank Saderat
+        val saderat = "بانک صادرات ایران\nرمز یکبار مصرف: 604912\nمبلغ: 450,000 ریال"
+        assertEquals("604912", OtpExtractor.extract(saderat))
+
+        // Bank Tejarat
+        val tejarat = "بانک تجارت\nکد امنیتی: 951753\nاعتبار 2 دقیقه"
+        assertEquals("951753", OtpExtractor.extract(tejarat))
+
+        // Bank Sepah
+        val sepah = "بانک سپه\nرمز اینترنتی: 382910\nمبلغ 100,000 ریال"
+        assertEquals("382910", OtpExtractor.extract(sepah))
+
+        // BluBank
+        val blubank = "کد ورود شما به بلو: 394812\nاین کد را در اختیار دیگران قرار ندهید."
+        assertEquals("394812", OtpExtractor.extract(blubank))
+    }
+
+    @Test
+    fun iranianAndGlobalServicesFormats() {
+        assertEquals("49210", OtpExtractor.extract("کد ورود به اسنپ: 49210\nSnapp"))
+        assertEquals("83719", OtpExtractor.extract("تپسی - کد تایید شما: 83719"))
+        assertEquals("618294", OtpExtractor.extract("دیجی‌کالا\nکد تاییدیه ورود به دیجی‌کالا: 618294"))
+        assertEquals("59201", OtpExtractor.extract("Telegram code: 59201. Do not give this code to anyone."))
+        assertEquals("482910", OtpExtractor.extract("G-482910 is your Google verification code."))
+    }
+
+    @Test
     fun persianAndArabicDigitsAreNormalized() {
         assertEquals("689014", OtpExtractor.extract("رمز پویا: ۶۸۹۰۱۴"))
         assertEquals("741258", OtpExtractor.extract("كود التحقق code: ٧٤١٢٥٨"))
@@ -26,6 +66,7 @@ class OtpExtractorTest {
         assertEquals("992817", OtpExtractor.extract("992817 is your passcode"))
         assertEquals("55443322", OtpExtractor.extract("PIN: 55443322"))
         assertEquals("71920", OtpExtractor.extract("Use password: 71920 to sign in"))
+        assertEquals("391048", OtpExtractor.extract("Security code: 391048 (valid for 5 minutes)"))
     }
 
     @Test
@@ -45,6 +86,7 @@ class OtpExtractorTest {
         assertNull(OtpExtractor.extract("تماس با پشتیبانی 09123456789 یا +989123456789 یا 989123456789"))
         assertNull(OtpExtractor.extract("مبلغ 330,000 ريال\nمانده 500000 تومان"))
         assertNull(OtpExtractor.extract("برداشت 250000 ریال از حساب"))
+        assertNull(OtpExtractor.extract("واریز به کارت 5022-2910-****-1234\nمدت 120 ثانیه"))
     }
 
     @Test

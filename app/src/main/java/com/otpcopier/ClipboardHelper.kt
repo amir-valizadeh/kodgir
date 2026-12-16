@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.widget.Toast
@@ -21,6 +22,18 @@ object ClipboardHelper {
         if (copied && clipboard != null) {
             runCatching {
                 Toast.makeText(appContext, "کد کپی شد: $code", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    fun clearClipboard(context: Context) {
+        val appContext = context.applicationContext
+        val clipboard = appContext.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                clipboard.clearPrimaryClip()
+            } else {
+                clipboard.setPrimaryClip(ClipData.newPlainText("", ""))
             }
         }
     }

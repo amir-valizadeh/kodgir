@@ -173,6 +173,8 @@ private fun KodgirScreen() {
 
     val autoCopyEnabled by OtpStore.autoCopyEnabledFlow(context)
         .collectAsStateWithLifecycle(initialValue = true)
+    val autoClearEnabled by OtpStore.autoClearClipboardFlow(context)
+        .collectAsStateWithLifecycle(initialValue = false)
     val recentCodes by OtpStore.recentCodesFlow(context)
         .collectAsStateWithLifecycle(initialValue = emptyList())
 
@@ -229,8 +231,12 @@ private fun KodgirScreen() {
                 HeroStatusCard(
                     hasAccess = hasNotificationAccess,
                     autoCopyEnabled = autoCopyEnabled,
+                    autoClearEnabled = autoClearEnabled,
                     onToggleAutoCopy = { checked ->
                         scope.launch { OtpStore.setAutoCopyEnabled(context, checked) }
+                    },
+                    onToggleAutoClear = { checked ->
+                        scope.launch { OtpStore.setAutoClearClipboard(context, checked) }
                     },
                     onOpenNotificationSettings = {
                         ClipboardHelper.openNotificationListenerSettings(context)
@@ -393,7 +399,9 @@ private fun StatusPill(active: Boolean, hasAccess: Boolean) {
 private fun HeroStatusCard(
     hasAccess: Boolean,
     autoCopyEnabled: Boolean,
+    autoClearEnabled: Boolean,
     onToggleAutoCopy: (Boolean) -> Unit,
+    onToggleAutoClear: (Boolean) -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onOpenAppInfo: () -> Unit
 ) {
@@ -483,6 +491,33 @@ private fun HeroStatusCard(
                     Switch(
                         checked = autoCopyEnabled,
                         onCheckedChange = onToggleAutoCopy
+                    )
+                }
+                HorizontalDivider(color = contentColor.copy(alpha = 0.14f))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 12.dp)
+                    ) {
+                        Text(
+                            text = "پاک‌سازی خودکار کلیپ‌بورد (۲ دقیقه)",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = if (autoClearEnabled) "کد تایید ۲ دقیقه پس از کپی از کلیپ‌بورد پاک می‌شود" else "حذف خودکار کد از کلیپ‌بورد برای امنیت بیشتر",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = contentColor.copy(alpha = 0.8f)
+                        )
+                    }
+                    Switch(
+                        checked = autoClearEnabled,
+                        onCheckedChange = onToggleAutoClear
                     )
                 }
             } else {
