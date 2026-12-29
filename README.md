@@ -19,7 +19,7 @@
 
 [![Install with Obtainium](https://img.shields.io/badge/Install%20with-Obtainium-7C3AED?style=for-the-badge)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.amirvalizadeh.kodgir%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Famir-valizadeh%2Fkodgir%22%2C%22author%22%3A%22amir-valizadeh%22%2C%22name%22%3A%22Kodgir%22%7D)
 [![Download APK](https://img.shields.io/badge/Download-Latest%20APK-0F766E?style=for-the-badge)](https://github.com/amir-valizadeh/kodgir/releases/latest)
-[![Website](https://img.shields.io/badge/Website-kodgir-115E59?style=for-the-badge)](https://amir-valizadeh.github.io/kodgir/en/)
+[![Website](https://img.shields.io/badge/Website-kodgir-115E59?style=for-the-badge)](https://kodgir.amirvalizadeh.dev/en/)
 
 <br />
 
@@ -37,7 +37,7 @@
 
 ## Download & Install
 
-- **Official Landing Page:** [amir-valizadeh.github.io/kodgir/en](https://amir-valizadeh.github.io/kodgir/en/)
+- **Official Landing Page:** [kodgir.amirvalizadeh.dev/en](https://kodgir.amirvalizadeh.dev/en/)
 - **Obtainium (Recommended for auto-updates from GitHub):**
   [1-Click Install in Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.amirvalizadeh.kodgir%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Famir-valizadeh%2Fkodgir%22%2C%22author%22%3A%22amir-valizadeh%22%2C%22name%22%3A%22Kodgir%22%7D)
 - **GitHub Releases:** Download the signed APK directly from [Releases](https://github.com/amir-valizadeh/kodgir/releases/latest).
