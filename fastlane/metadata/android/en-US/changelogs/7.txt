@@ -1,0 +1,6 @@
+- Upgraded OtpExtractor: fixed ezafe/ZWNJ/filler-word bugs, added Iranian gov portals (my.gov.ir, Sana, Sejam), W3C WebOTP, grouped 3+3 OTPs (123-456), and conservative alphanumeric OTPs (Steam Guard)
+- Added stronger false-positive filtering: 4-group masked cards, landlines (021-...), promo/discount/tracking codes, and cross-newline reference protection
+- Marked copied OTPs as sensitive (EXTRA_IS_SENSITIVE) on Android 13-15, disabled Recents screenshot thumbnails, and unified auto-clear for manual copies
+- Fixed stale OTP re-copy on MessagingStyle threads and added active (sbn.key, code) deduplication
+- Added Quick Settings tile, optional Mark-as-Read toggle, single-item delete, relative timestamps, and zero-permission per-app mute from history
+- Added Android 11+ direct notification listener deep-link and Android 15 sensitive notification hint

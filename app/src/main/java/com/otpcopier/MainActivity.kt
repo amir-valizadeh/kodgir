@@ -3,6 +3,7 @@ package com.otpcopier
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
+import android.text.format.DateUtils
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -25,6 +26,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,6 +40,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -140,6 +144,9 @@ private val EmeraldDarkColors = darkColorScheme(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(false)
+        }
         enableEdgeToEdge()
         setContent {
             val darkTheme = isSystemInDarkTheme()
@@ -196,8 +203,12 @@ private fun KodgirScreen() {
         .collectAsStateWithLifecycle(initialValue = true)
     val autoClearEnabled by OtpStore.autoClearClipboardFlow(context)
         .collectAsStateWithLifecycle(initialValue = false)
+    val autoMarkReadEnabled by OtpStore.autoMarkReadFlow(context)
+        .collectAsStateWithLifecycle(initialValue = false)
     val recentCodes by OtpStore.recentCodesFlow(context)
         .collectAsStateWithLifecycle(initialValue = emptyList())
+    val mutedPackages by OtpStore.mutedPackagesFlow(context)
+        .collectAsStateWithLifecycle(initialValue = emptyMap())
 
     val initialSample = remember {
         if (Locale.getDefault().language == "fa") DEFAULT_SAMAN_SAMPLE else DEFAULT_ENGLISH_SAMPLE
@@ -256,11 +267,15 @@ private fun KodgirScreen() {
                     hasAccess = hasNotificationAccess,
                     autoCopyEnabled = autoCopyEnabled,
                     autoClearEnabled = autoClearEnabled,
+                    autoMarkReadEnabled = autoMarkReadEnabled,
                     onToggleAutoCopy = { checked ->
                         scope.launch { OtpStore.setAutoCopyEnabled(context, checked) }
                     },
                     onToggleAutoClear = { checked ->
                         scope.launch { OtpStore.setAutoClearClipboard(context, checked) }
+                    },
+                    onToggleAutoMarkRead = { checked ->
+                        scope.launch { OtpStore.setAutoMarkRead(context, checked) }
                     },
                     onOpenNotificationSettings = {
                         ClipboardHelper.openNotificationListenerSettings(context)
@@ -314,6 +329,19 @@ private fun KodgirScreen() {
                 }
             }
 
+            if (hasNotificationAccess && Build.VERSION.SDK_INT >= 35) {
+                item(key = "android15_tip") {
+                    TipCard(
+                        title = stringResource(R.string.android15_tip_title),
+                        description = stringResource(R.string.android15_tip_desc),
+                        actionLabel = stringResource(R.string.btn_configure),
+                        onAction = {
+                            ClipboardHelper.openAppNotificationSettings(context)
+                        }
+                    )
+                }
+            }
+
             item(key = "history_header") {
                 Row(
                     modifier = Modifier
@@ -339,6 +367,20 @@ private fun KodgirScreen() {
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(stringResource(R.string.btn_clear))
+                        }
+                    }
+                }
+            }
+
+            if (mutedPackages.isNotEmpty()) {
+                item(key = "muted_apps") {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(mutedPackages.entries.toList(), key = { it.key }) { (pkg, label) ->
+                            FilterChip(
+                                selected = true,
+                                onClick = { scope.launch { OtpStore.unmutePackage(context, pkg) } },
+                                label = { Text(stringResource(R.string.muted_prefix, label)) }
+                            )
                         }
                     }
                 }
@@ -370,8 +412,20 @@ private fun KodgirScreen() {
                         record = record,
                         justCopied = copiedFeedbackKey == itemKey,
                         onCopy = {
-                            ClipboardHelper.copyOtp(context, record.code)
+                            ClipboardHelper.copyOtp(context, record.code, autoClear = autoClearEnabled)
                             copiedFeedbackKey = itemKey
+                        },
+                        onDelete = {
+                            scope.launch { OtpStore.removeRecord(context, record) }
+                        },
+                        onMuteApp = if (record.packageName.isNotBlank()) {
+                            {
+                                scope.launch {
+                                    OtpStore.mutePackage(context, record.packageName, record.source)
+                                }
+                            }
+                        } else {
+                            null
                         }
                     )
                 }
@@ -399,7 +453,7 @@ private fun KodgirScreen() {
                         hasTested = false
                     },
                     onCopyCode = { code ->
-                        ClipboardHelper.copyOtp(context, code)
+                        ClipboardHelper.copyOtp(context, code, autoClear = autoClearEnabled)
                         copiedFeedbackKey = "sandbox"
                     }
                 )
@@ -469,8 +523,10 @@ private fun HeroStatusCard(
     hasAccess: Boolean,
     autoCopyEnabled: Boolean,
     autoClearEnabled: Boolean,
+    autoMarkReadEnabled: Boolean,
     onToggleAutoCopy: (Boolean) -> Unit,
     onToggleAutoClear: (Boolean) -> Unit,
+    onToggleAutoMarkRead: (Boolean) -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onOpenAppInfo: () -> Unit
 ) {
@@ -593,6 +649,35 @@ private fun HeroStatusCard(
                         onCheckedChange = onToggleAutoClear
                     )
                 }
+                HorizontalDivider(color = contentColor.copy(alpha = 0.14f))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 12.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.auto_mark_read_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = stringResource(
+                                if (autoMarkReadEnabled) R.string.auto_mark_read_enabled_desc else R.string.auto_mark_read_disabled_desc
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = contentColor.copy(alpha = 0.8f)
+                        )
+                    }
+                    Switch(
+                        checked = autoMarkReadEnabled,
+                        onCheckedChange = onToggleAutoMarkRead
+                    )
+                }
             } else {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -671,15 +756,22 @@ private fun TipCard(
 private fun RecentCodeRow(
     record: OtpRecord,
     justCopied: Boolean,
-    onCopy: () -> Unit
+    onCopy: () -> Unit,
+    onDelete: () -> Unit,
+    onMuteApp: (() -> Unit)?
 ) {
     val formattedTime = remember(record.timestampMs) {
         if (record.timestampMs <= 0L) "" else {
-            SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(record.timestampMs))
+            DateUtils.getRelativeTimeSpanString(
+                record.timestampMs,
+                System.currentTimeMillis(),
+                DateUtils.MINUTE_IN_MILLIS
+            ).toString()
         }
     }
 
     Card(
+        onClick = onCopy,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -688,14 +780,14 @@ private fun RecentCodeRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(end = 12.dp),
+                    .padding(end = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -717,22 +809,43 @@ private fun RecentCodeRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            FilledTonalButton(
-                onClick = onCopy,
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
-            ) {
-                Icon(
-                    imageVector = if (justCopied) AppIcons.Check else AppIcons.Copy,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = stringResource(if (justCopied) R.string.btn_copied else R.string.btn_copy),
-                    maxLines = 1,
-                    softWrap = false
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (onMuteApp != null) {
+                    IconButton(onClick = onMuteApp, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            imageVector = AppIcons.Mute,
+                            contentDescription = stringResource(R.string.cd_mute_app),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+                IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        imageVector = AppIcons.Trash,
+                        contentDescription = stringResource(R.string.cd_delete_code),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(4.dp))
+                FilledTonalButton(
+                    onClick = onCopy,
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Icon(
+                        imageVector = if (justCopied) AppIcons.Check else AppIcons.Copy,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(if (justCopied) R.string.btn_copied else R.string.btn_copy),
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
             }
         }
     }
@@ -1041,6 +1154,33 @@ private object AppIcons {
                 lineTo(7f, 20f)
                 horizontalLineTo(17f)
                 lineTo(18f, 7f)
+            }
+        }.build()
+    }
+
+    val Mute: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Mute",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(18f, 8f)
+                curveTo(18f, 4.7f, 15.3f, 2f, 12f, 2f)
+                curveTo(8.7f, 2f, 6f, 4.7f, 6f, 8f)
+                verticalLineTo(15f)
+                lineTo(4f, 17f)
+                horizontalLineTo(20f)
+                lineTo(18f, 15f)
+                moveTo(3f, 3f)
+                lineTo(21f, 21f)
             }
         }.build()
     }

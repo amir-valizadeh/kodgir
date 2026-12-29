@@ -1,41 +1,57 @@
 (function () {
   "use strict";
 
+  const WEB_OTP_RE = /(?:^|\s)@[A-Za-z0-9.-]+\s+#(\d{4,8})(?!\d)/;
   const TIMESTAMP_RE = /(?<!\d)\d{1,2}:\d{2}(?::\d{2})?(?!\d)/g;
-  const DATE_RE = /(?<!\d)(?:\d{4}[/\-.]\d{1,2}[/\-.]\d{1,2}|\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4})(?!\d)/g;
-  const CARD_MASKED_RE = /(?<!\d)\d{4}[\s\-]?[\d*]{2,8}[\s\-]?\d{4}(?!\d)/g;
+  const DATE_RE = /(?<!\d)(?:\d{2,4}[/.-]\d{1,2}[/.-]\d{1,2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})(?!\d)/g;
+  const CARD_FOUR_GROUP_RE = /(?<!\d)\d{4}(?:[\s-]?[\d*xX•]{4}){2}[\s-]?\d{4}(?!\d)/g;
+  const CARD_MASKED_COMPACT_RE = /(?<!\d)\d{4,6}[*xX•]{2,8}\d{4}(?!\d)/g;
   const CARD_FULL_RE = /(?<!\d)\d{16}(?!\d)/g;
-  const DURATION_RE = /(?<!\d)\d{1,3}\s*(?:ثانیه|دقیقه|seconds?|minutes?|mins?)(?![\p{L}\p{N}])/giu;
-  const PHONE_IRAN_RE = /(?<!\d)(?:\+98|0098|98|0)9(?:[\s\-]?\d){7,9}(?!\d)/g;
-  const PHONE_INTL_98_RE = /(?<!\d)\+98(?:[\s\-]?\d){8,10}(?!\d)/g;
+  const DURATION_RE = /(?<!\d)\d{1,4}\s*(?:ثانیه|دقیقه|ساعت|seconds?|secs?|minutes?|mins?|hours?)(?![\p{L}\p{N}])/giu;
+  const PHONE_IRAN_MOBILE_RE = /(?<!\d)(?:\+98|0098|98|0)9(?:[\s-]?\d){7,9}(?!\d)/g;
+  const PHONE_IRAN_LANDLINE_RE = /(?<!\d)(?:\+98|0098|0)[1-8]\d[\s-]?\d{4,8}(?!\d)/g;
+  const PHONE_INTL_98_RE = /(?<!\d)\+98(?:[\s-]?\d){8,10}(?!\d)/g;
+  const NEGATIVE_CONTEXT_RE = /(?<![\p{L}\p{N}])(?:(?:کد|شماره|شناسه)[ \t]+(?:تخفیف|هدیه|پیگیری|رهگیری|مرجع|سفارش|مرسوله|پستی|ملی|شعبه|پایانه|پذیرنده|خطا|قبض|پرونده)|(?:promo|discount|coupon|tracking|order|ref|reference|invoice|postal|zip|error)(?:[ \t]+(?:code|number|no|id))?)(?![\p{L}\p{N}])[ \t\u00A0:：–—=-]*[A-Za-z0-9-]{3,16}/giu;
   const CURRENCY_SUFFIX_RE = /[+-]?\d[\d,،٬.]*[ \t\u00A0]*(?:ریال|تومان|تومن|rial|irr|toman)(?![\p{L}\p{N}])/giu;
   const CURRENCY_PREFIX_RE = /(?<![\p{L}\p{N}])(?:مبلغ|مانده|موجودی|ریال|تومان|تومن|amount|balance)(?![\p{L}\p{N}])[ \t\u00A0]*[:：-]?[ \t\u00A0]*[+-]?\d[\d,،٬.]*(?:[ \t\u00A0]*(?:ریال|تومان|تومن|rial|irr|toman)(?![\p{L}\p{N}]))?/giu;
   const THOUSAND_SEP_RE = /(?<!\d)\d{1,3}(?:[,،٬.]\d{3})+(?!\d)/g;
 
-  const KEYWORDS =
-    "(?:رمز دوم پویا|رمز یکبار مصرف|رمز یکبارمصرف|رمز اینترنتی|کد یکبار مصرف|کد یکبارمصرف|" +
-    "کد تاییدیه|کد امنیتی|کد فعال سازی|کد فعالسازی|رمز پویا|رمز دوم|" +
-    "کد ورود|کد تایید|کد احراز|شناسه ورود|" +
-    "verification code|security code|login code|verification|passcode|password|code|otp|pin|رمز|کد)";
+  const STRONG_KEYWORDS =
+    "(?:رمز دوم پویای|رمز دوم پویا|رمز یک بار مصرف|رمز یکبار مصرف|رمز یکبارمصرف|" +
+    "رمز عبور موقت|رمز اینترنتی|رمز پویای|رمز پویا|رمز دوم|رمز موقت|رمز شخصی|رمز بازیابی|" +
+    "کد یک بار مصرف|کد یکبار مصرف|کد یکبارمصرف|کد احراز هویت|کد اعتبار سنجی|کد اعتبارسنجی|" +
+    "کد تاییدیه|کد تائیدیه|کد فعال سازی|کد فعالسازی|کد امنیتی|کد تایید|کد تائید|" +
+    "کد ورود|کد احراز|کد موقت|کد بازیابی|کد محرمانه|" +
+    "شناسه تایید|شناسه تائید|شناسه ورود|" +
+    "verification code|security code|login code|steam guard code|" +
+    "one[\\s-]time password|one[\\s-]time code|auth(?:entication)? code|confirmation code|" +
+    "verification|passcode|password|otp|pin|رمز)";
 
-  const BOUNDED_KEYWORD = "(?<![\\p{L}\\p{N}])" + KEYWORDS + "(?![\\p{L}\\p{N}])";
+  const ALL_KEYWORDS = "(?:" + STRONG_KEYWORDS + "|code|کد)";
+  const BOUNDED_STRONG = "(?<![\\p{L}\\p{N}])" + STRONG_KEYWORDS + "(?![\\p{L}\\p{N}])";
+  const BOUNDED_ALL = "(?<![\\p{L}\\p{N}])" + ALL_KEYWORDS + "(?![\\p{L}\\p{N}])";
 
-  const KEYWORD_BEFORE_CODE_RE = new RegExp(
-    BOUNDED_KEYWORD +
-      "(?:[\\s:：–—=-]+(?:شما|موقت|به|در|برای|اپلیکیشن|بانک|بلو|اسنپ|تپسی|دیجی[\\s\u200c]*کالا|is|number|for|to|G)){0,3}[\\s:：–—=-]+(?:G-)?(?<!\\d)(\\d{4,8})(?!\\d)",
-    "iu"
-  );
+  const PROMO_TERMS_RE = /(?<![\p{L}\p{N}])(?:تخفیف|کوپن|promo|discount|coupon)(?![\p{L}\p{N}])/iu;
+  const STRONG_PRESENT_RE = new RegExp(BOUNDED_STRONG, "iu");
 
-  const CODE_BEFORE_KEYWORD_RE = new RegExp(
-    "(?<![\\p{L}\\p{N}\\d])(?:G-)?(\\d{4,8})(?!\\d)[\\s:：–—=-]+(?:is\\s+(?:your\\s+)?(?:[\\p{L}]+\\s+)?)?" +
-      BOUNDED_KEYWORD,
-    "iu"
-  );
+  const FILLER = "(?:[ \\t\\u00A0:：–—=()«»\"'-]+(?!\\d)[\\p{L}]+){0,5}[ \\t\\u00A0:：–—=()«»\"'-]*(?:\\n[ \\t\\u00A0]*)?(?:[A-Z]-|#|\\*)?(?<!\\d)(\\d{3}[ \\t-]\\d{3}|\\d{4,8})(?!\\d)";
+  const KW_BEFORE_ALL_RE = new RegExp(BOUNDED_ALL + FILLER, "iu");
+  const KW_BEFORE_STRONG_RE = new RegExp(BOUNDED_STRONG + FILLER, "iu");
 
-  const FALLBACK_BANKING_RE =
-    /(?<![\p{L}\p{N}])(?:ریال|تومان|تومن|مانده|مبلغ|موجودی|برداشت|واریز|حساب|کارت|تراکنش|بانکداری|بانک|rial|irr|toman|balance|amount|debit|credit|usd|eur)(?![\p{L}\p{N}])/iu;
+  const CODE_BEFORE_PREFIX = "(?<![\\p{L}\\p{N}\\d])(?:[A-Z]-|#|\\*)?(\\d{3}[ \\t-]\\d{3}|\\d{4,8})(?!\\d)[ \\t\\u00A0:：–—=-]+(?:is[ \\t]+(?:your[ \\t]+)?(?:[\\p{L}]+[ \\t]+)?)?";
+  const KW_AFTER_ALL_RE = new RegExp(CODE_BEFORE_PREFIX + BOUNDED_ALL, "iu");
+  const KW_AFTER_STRONG_RE = new RegExp(CODE_BEFORE_PREFIX + BOUNDED_STRONG, "iu");
+
+  const ALPHA_OTP_RE = /(?<![\p{L}\p{N}])(?:steam guard code|verification code|security code|login code|کد تایید|کد تائید|کد ورود|رمز پویا|رمز موقت|رمز شخصی)(?![\p{L}\p{N}])[ \t\u00A0:：–—=-]+([A-Z0-9]{5,8})(?![\p{L}\p{N}])/iu;
+
+  const FALLBACK_BLOCKED_RE =
+    /(?<![\p{L}\p{N}])(?:ریال|تومان|تومن|مانده|مبلغ|موجودی|برداشت|واریز|حساب|کارت|تراکنش|بانکداری|بانک|تخفیف|هدیه|کوپن|پیگیری|رهگیری|مرسوله|سفارش|پستی|rial|irr|toman|balance|amount|debit|credit|usd|eur|promo|discount|coupon|tracking|invoice)(?![\p{L}\p{N}])/iu;
 
   const FALLBACK_CODE_RE = /(?<!\d)(\d{4,6})(?!\d)/;
+
+  function cleanCode(raw) {
+    return raw.replace(/[\s-]+/g, "");
+  }
 
   function normalize(input) {
     let out = "";
@@ -72,11 +88,14 @@
     return text
       .replace(TIMESTAMP_RE, " ")
       .replace(DATE_RE, " ")
-      .replace(CARD_MASKED_RE, " ")
+      .replace(CARD_FOUR_GROUP_RE, " ")
+      .replace(CARD_MASKED_COMPACT_RE, " ")
       .replace(CARD_FULL_RE, " ")
       .replace(DURATION_RE, " ")
-      .replace(PHONE_IRAN_RE, " ")
+      .replace(PHONE_IRAN_MOBILE_RE, " ")
+      .replace(PHONE_IRAN_LANDLINE_RE, " ")
       .replace(PHONE_INTL_98_RE, " ")
+      .replace(NEGATIVE_CONTEXT_RE, " ")
       .replace(CURRENCY_SUFFIX_RE, " ")
       .replace(CURRENCY_PREFIX_RE, " ")
       .replace(THOUSAND_SEP_RE, " ");
@@ -85,15 +104,26 @@
   function extract(rawText) {
     if (!rawText || !rawText.trim()) return null;
     const normalized = normalize(rawText);
+
+    const webOtp = WEB_OTP_RE.exec(normalized);
+    if (webOtp) return webOtp[1];
+
     const cleaned = removeNoise(normalized);
+    const hasPromoWithoutStrong = PROMO_TERMS_RE.test(normalized) && !STRONG_PRESENT_RE.test(normalized);
 
-    let match = KEYWORD_BEFORE_CODE_RE.exec(cleaned);
-    if (match) return match[1];
+    let match = (hasPromoWithoutStrong ? KW_BEFORE_STRONG_RE : KW_BEFORE_ALL_RE).exec(cleaned);
+    if (match) return cleanCode(match[1]);
 
-    match = CODE_BEFORE_KEYWORD_RE.exec(cleaned);
-    if (match) return match[1];
+    match = (hasPromoWithoutStrong ? KW_AFTER_STRONG_RE : KW_AFTER_ALL_RE).exec(cleaned);
+    if (match) return cleanCode(match[1]);
 
-    if (normalized.length < 120 && !FALLBACK_BANKING_RE.test(normalized)) {
+    match = ALPHA_OTP_RE.exec(cleaned);
+    if (match) {
+      const candidate = match[1].toUpperCase();
+      if (/\d/.test(candidate) && /[A-Z]/.test(candidate)) return candidate;
+    }
+
+    if (normalized.length < 120 && !FALLBACK_BLOCKED_RE.test(normalized)) {
       match = FALLBACK_CODE_RE.exec(cleaned);
       if (match) return match[1];
     }
@@ -110,9 +140,9 @@
 
   const SAMPLES = {
     saman: "بانک سامان\nخريد\nاعتبارسنجی ایران\nمبلغ 330,000 ريال\nرمز 689014\nزمان اعتبار رمز 21:42:35",
-    mellat: "بانک ملت\nرمز پویا: ۵۲۹۱۸۴\nمبلغ: ۱,۲۵۰,۰۰۰ ریال\nتاریخ: ۱۴۰۳/۰۹/۲۴\nساعت 18:30",
-    blu: "بلوبانک\nکد ورود شما: 741852\nاین کد را در اختیار دیگران قرار ندهید.",
-    digikala: "دیجی‌کالا\nکد تایید ورود به دیجی‌کالا: 93847\nمدت اعتبار: 2 دقیقه",
+    mellat: "بانک ملت\nرمز پویای شما جهت خرید اینترنتی: ۵۲۹۱۸۴\nمبلغ: ۱,۲۵۰,۰۰۰ ریال\nتاریخ: ۱۴۰۳/۰۹/۲۴\nساعت 18:30",
+    blu: "بلوبانک\nکد ورود به حساب کاربری: 741852\nاین کد را در اختیار دیگران قرار ندهید.",
+    digikala: "دیجی‌کالا\nکد تاییدیه ورود به دیجی‌کالا: 93847\nمدت اعتبار: 2 دقیقه",
     english: "Your verification code is: 482910\nValid for 2 minutes.",
     google: "G-319420 is your Google verification code.",
     balance: "بانک ملی\nبرداشت مبلغ 500,000 ریال\nمانده 12,450,000 ریال\nساعت 14:22"

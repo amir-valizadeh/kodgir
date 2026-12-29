@@ -9,21 +9,23 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class OtpNotificationListenerService : NotificationListenerService() {
 
+    private data class StackedResult(
+        val hasMessagingStyle: Boolean,
+        val text: String?,
+        val sender: String?
+    )
+
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val recentDedupeLock = Any()
+    private val dedupeLock = Any()
     private val recentCodes = HashMap<String, Long>()
-    private var autoClearJob: Job? = null
-    @Volatile
-    private var lastCopiedCode: String? = null
+    private val activeNotificationCodes = LinkedHashMap<String, String>()
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         if (sbn == null) return
@@ -39,40 +41,61 @@ class OtpNotificationListenerService : NotificationListenerService() {
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.trim().orEmpty()
         val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim().orEmpty()
 
-        // Samsung Messages / Google Messages stack threads using MessagingStyle or InboxStyle.
-        // Extract from the newest (last) entry first so older OTPs in the same thread never shadow it.
-        val (newestMsgText, newestSender) = extractNewestStackedMessage(extras)
-        val code = newestMsgText?.let { OtpExtractor.extract(it) }
-            ?: run {
-                val parts = LinkedHashSet<String>()
-                if (title.isNotEmpty()) parts.add(title)
-                if (bigText.isNotEmpty()) parts.add(bigText)
-                if (text.isNotEmpty()) parts.add(text)
-                if (parts.isEmpty()) return
-                OtpExtractor.extract(parts.joinToString("\n"))
-            } ?: return
+        // Use native MessagingStyle parsing. When MessagingStyle entries exist, inspect ONLY
+        // the newest message so a later debit receipt never falls back to a stale OTP in bigText.
+        val stacked = extractNewestMessagingStyle(extras)
+        val code = if (stacked.hasMessagingStyle) {
+            OtpExtractor.extract(stacked.text)
+        } else {
+            val parts = LinkedHashSet<String>()
+            if (title.isNotEmpty()) parts.add(title)
+            if (bigText.isNotEmpty()) parts.add(bigText)
+            if (text.isNotEmpty()) parts.add(text)
+            if (bigText.isEmpty() && text.isEmpty()) {
+                extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+                    ?.mapNotNull { it?.toString()?.trim() }
+                    ?.filter { it.isNotEmpty() }
+                    ?.let { parts.addAll(it) }
+            }
+            if (parts.isEmpty()) return
+            OtpExtractor.extract(parts.joinToString("\n"))
+        } ?: return
 
-        if (isDuplicateWithinWindow(code)) return
+        val notifKey = sbn.key.orEmpty()
+        if (isDuplicate(notifKey, code)) return
 
-        val source = newestSender?.takeIf { it.isNotEmpty() }
+        val source = stacked.sender?.takeIf { it.isNotEmpty() }
             ?: title.ifEmpty { resolveAppLabel(sbn.packageName) }
 
         serviceScope.launch {
             if (!OtpStore.isAutoCopyEnabled(applicationContext)) return@launch
-            OtpStore.addRecord(applicationContext, code, source)
-            lastCopiedCode = code
+            if (OtpStore.isPackageMuted(applicationContext, sbn.packageName)) return@launch
+
+            OtpStore.addRecord(
+                context = applicationContext,
+                code = code,
+                source = source,
+                packageName = sbn.packageName
+            )
+            val autoClear = OtpStore.isAutoClearClipboardEnabled(applicationContext)
             withContext(Dispatchers.Main) {
-                ClipboardHelper.copyOtp(applicationContext, code)
+                ClipboardHelper.copyOtp(applicationContext, code, autoClear = autoClear)
             }
-            if (OtpStore.isAutoClearClipboardEnabled(applicationContext)) {
-                scheduleClipboardClear(code)
+            if (OtpStore.isAutoMarkReadEnabled(applicationContext)) {
+                tryMarkNotificationAsRead(notification)
             }
+        }
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification?) {
+        val key = sbn?.key ?: return
+        synchronized(dedupeLock) {
+            activeNotificationCodes.remove(key)
         }
     }
 
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
-        // Ask Android to rebind if One UI / MIUI disconnects the listener temporarily.
         runCatching {
             requestRebind(ComponentName(this, OtpNotificationListenerService::class.java))
         }
@@ -83,20 +106,8 @@ class OtpNotificationListenerService : NotificationListenerService() {
         serviceScope.cancel()
     }
 
-    private fun scheduleClipboardClear(code: String) {
-        autoClearJob?.cancel()
-        autoClearJob = serviceScope.launch {
-            delay(AUTO_CLEAR_DELAY_MS)
-            if (lastCopiedCode == code) {
-                withContext(Dispatchers.Main) {
-                    ClipboardHelper.clearClipboard(applicationContext)
-                }
-            }
-        }
-    }
-
     @Suppress("DEPRECATION")
-    private fun extractNewestStackedMessage(extras: Bundle): Pair<String?, String?> {
+    private fun extractNewestMessagingStyle(extras: Bundle): StackedResult {
         val rawMessages = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             extras.getParcelableArray(Notification.EXTRA_MESSAGES, Bundle::class.java)
         } else {
@@ -105,33 +116,67 @@ class OtpNotificationListenerService : NotificationListenerService() {
                 ?.toTypedArray()
         }
 
-        if (!rawMessages.isNullOrEmpty()) {
-            for (i in rawMessages.indices.reversed()) {
-                val bundle = rawMessages[i] ?: continue
-                val msgText = bundle.getCharSequence("text")?.toString()?.trim()
+        if (rawMessages.isNullOrEmpty()) {
+            return StackedResult(hasMessagingStyle = false, text = null, sender = null)
+        }
+
+        val parsed = runCatching {
+            Notification.MessagingStyle.Message.getMessagesFromBundleArray(rawMessages)
+        }.getOrNull()
+
+        if (!parsed.isNullOrEmpty()) {
+            for (i in parsed.indices.reversed()) {
+                val msg = parsed[i] ?: continue
+                val msgText = msg.text?.toString()?.trim()
                 if (!msgText.isNullOrEmpty()) {
-                    val sender = bundle.getCharSequence("sender")?.toString()?.trim()
-                    return msgText to sender
+                    val sender = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        msg.senderPerson?.name?.toString()?.trim()
+                    } else {
+                        null
+                    } ?: msg.sender?.toString()?.trim()
+                    return StackedResult(hasMessagingStyle = true, text = msgText, sender = sender)
                 }
             }
         }
 
-        val textLines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
-        if (!textLines.isNullOrEmpty()) {
-            for (i in textLines.indices.reversed()) {
-                val line = textLines[i]?.toString()?.trim()
-                if (!line.isNullOrEmpty()) {
-                    return line to null
-                }
+        for (i in rawMessages.indices.reversed()) {
+            val bundle = rawMessages[i] ?: continue
+            val msgText = bundle.getCharSequence("text")?.toString()?.trim()
+            if (!msgText.isNullOrEmpty()) {
+                val sender = bundle.getCharSequence("sender")?.toString()?.trim()
+                return StackedResult(hasMessagingStyle = true, text = msgText, sender = sender)
             }
         }
 
-        return null to null
+        return StackedResult(hasMessagingStyle = true, text = null, sender = null)
     }
 
-    private fun isDuplicateWithinWindow(code: String): Boolean {
+    private fun tryMarkNotificationAsRead(notification: Notification) {
+        val actions = notification.actions ?: return
+        for (action in actions) {
+            val isMarkAsRead = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                action.semanticAction == Notification.Action.SEMANTIC_ACTION_MARK_AS_READ
+            } else {
+                false
+            }
+            val titleMatches = action.remoteInputs.isNullOrEmpty() && action.title?.toString()?.let { t ->
+                val lower = t.lowercase()
+                lower.contains("mark as read") || lower.contains("خوانده شد")
+            } == true
+
+            if ((isMarkAsRead || titleMatches) && action.actionIntent != null) {
+                runCatching { action.actionIntent.send() }
+                return
+            }
+        }
+    }
+
+    private fun isDuplicate(notifKey: String, code: String): Boolean {
         val now = SystemClock.elapsedRealtime()
-        synchronized(recentDedupeLock) {
+        synchronized(dedupeLock) {
+            if (notifKey.isNotEmpty() && activeNotificationCodes[notifKey] == code) {
+                return true
+            }
             val iterator = recentCodes.entries.iterator()
             while (iterator.hasNext()) {
                 val entry = iterator.next()
@@ -144,6 +189,14 @@ class OtpNotificationListenerService : NotificationListenerService() {
                 return true
             }
             recentCodes[code] = now
+            if (notifKey.isNotEmpty()) {
+                activeNotificationCodes.remove(notifKey)
+                activeNotificationCodes[notifKey] = code
+                if (activeNotificationCodes.size > MAX_ACTIVE_NOTIFS) {
+                    val oldestKey = activeNotificationCodes.entries.firstOrNull()?.key
+                    if (oldestKey != null) activeNotificationCodes.remove(oldestKey)
+                }
+            }
             return false
         }
     }
@@ -160,6 +213,6 @@ class OtpNotificationListenerService : NotificationListenerService() {
 
     companion object {
         private const val DEDUPE_WINDOW_MS = 10_000L
-        private const val AUTO_CLEAR_DELAY_MS = 120_000L
+        private const val MAX_ACTIVE_NOTIFS = 100
     }
 }

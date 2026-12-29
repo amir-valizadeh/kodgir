@@ -121,4 +121,33 @@ class OtpExtractorTest {
         val longMsg = "Hello user, this is a very long informational notification message that contains a number 48291 inside a paragraph exceeding one hundred twenty characters."
         assertNull(OtpExtractor.extract(longMsg))
     }
+
+    @Test
+    fun iranGovBanksAndEzafeAndZwnjFormats() {
+        assertEquals("123456", OtpExtractor.extract("کد ورود به حساب کاربری: 123456"))
+        assertEquals("492817", OtpExtractor.extract("بانک ملت\nمبلغ 500,000 ریال\nرمز پویای شما جهت خرید اینترنتی: 492817"))
+        assertEquals("604912", OtpExtractor.extract("بانک سامان\nرمز یک\u200Cبار مصرف: 604912\nمبلغ 100,000 ریال"))
+        assertEquals("739184", OtpExtractor.extract("سامانه ثنا\nکد تائید شما: 739184"))
+        assertEquals("519204", OtpExtractor.extract("رمز شخصی: 519204"))
+        assertEquals("829104", OtpExtractor.extract("سجام\nشناسه تایید: 829104"))
+    }
+
+    @Test
+    fun webOtpGroupedAndAlphanumericFormats() {
+        assertEquals("482910", OtpExtractor.extract("پنجره ملی خدمات دولت\n@my.gov.ir #482910"))
+        assertEquals("123456", OtpExtractor.extract("WhatsApp code: 123-456"))
+        assertEquals("123456", OtpExtractor.extract("Instagram security code: 123 456"))
+        assertEquals("R7K2M", OtpExtractor.extract("Steam Guard code: R7K2M"))
+        assertNull(OtpExtractor.extract("Security code: LOGIN"))
+    }
+
+    @Test
+    fun crossNewlineCardsLandlinesAndPromoTrackingProtection() {
+        assertEquals("689014", OtpExtractor.extract("بانک سامان\nشماره پیگیری 998877\nرمز پویای شما: 689014"))
+        assertNull(OtpExtractor.extract("بانک بلو\nکارت 6219-86**-****-1234\nبرداشت 200,000 ریال"))
+        assertNull(OtpExtractor.extract("سفارش شما تحویل شد. پشتیبانی: 021-87641"))
+        assertNull(OtpExtractor.extract("کد تخفیف ویژه شما: 482910"))
+        assertNull(OtpExtractor.extract("تا ۵۰ هزار تومان تخفیف! کد: 482910"))
+        assertNull(OtpExtractor.extract("سفارش ثبت شد. کد پیگیری: 849201"))
+    }
 }

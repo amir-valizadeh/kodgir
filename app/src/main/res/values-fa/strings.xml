@@ -40,4 +40,12 @@
     <string name="btn_xiaomi_autostart">شروع خودکار شیائومی</string>
     <string name="xiaomi_autostart_tip">در گوشی‌های شیائومی (HyperOS/MIUI)، گزینه Autostart را هم روشن کنید تا سرویس پس از ری‌استارت قطع نشود.</string>
     <string name="support_footer">پشتیبانی: amirvalizadeh8731@gmail.com • kodgir.amirvalizadeh.dev</string>
+    <string name="auto_mark_read_title">خوانده‌شده کردن خودکار پیامک کد</string>
+    <string name="auto_mark_read_enabled_desc">پس از کپی کد، علامت پیام نخوانده به‌صورت خودکار پاک می‌شود</string>
+    <string name="auto_mark_read_disabled_desc">پیامک ورودی به‌صورت نخوانده باقی می‌ماند (پیش‌فرض)</string>
+    <string name="android15_tip_title">اعلان‌های حساس در اندروید ۱۵</string>
+    <string name="android15_tip_desc">اگر متن کد تایید در اندروید ۱۵ (One UI 7 / HyperOS 2) مخفی نمایش داده شد، تنظیمات Sensitive notifications را بررسی کنید.</string>
+    <string name="muted_prefix">بی‌صدا: %1$s ×</string>
+    <string name="cd_mute_app">نادیده گرفتن این برنامه</string>
+    <string name="cd_delete_code">حذف کد</string>
 </resources>

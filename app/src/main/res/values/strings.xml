@@ -40,4 +40,12 @@
     <string name="btn_xiaomi_autostart">Xiaomi Autostart</string>
     <string name="xiaomi_autostart_tip">On Xiaomi/HyperOS, also turn on Autostart in App Info so Kodgir stays active after reboot.</string>
     <string name="support_footer">Support: amirvalizadeh8731@gmail.com • kodgir.amirvalizadeh.dev</string>
+    <string name="auto_mark_read_title">Mark OTP SMS as read</string>
+    <string name="auto_mark_read_enabled_desc">Automatically clears the unread badge after copying a code</string>
+    <string name="auto_mark_read_disabled_desc">Leave the incoming message unread (default)</string>
+    <string name="android15_tip_title">Android 15 sensitive notifications</string>
+    <string name="android15_tip_desc">If OTP text looks hidden/redacted on Android 15 (One UI 7 / HyperOS 2), review Sensitive notifications settings.</string>
+    <string name="muted_prefix">Muted: %1$s ×</string>
+    <string name="cd_mute_app">Mute this app</string>
+    <string name="cd_delete_code">Delete code</string>
 </resources>
