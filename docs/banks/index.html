@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>بانک‌ها و سرویس‌های پشتیبانی‌شده در کدگیر — کپی خودکار رمز پویا و کد تایید</title>
+  <meta name="description" content="کدگیر از پیامک رمز پویا و کد تایید تمام بانک‌های ایرانی (سامان، ملت، ملی، پاسارگاد، سپه، تجارت، صادرات، بلوبانک و...) و سرویس‌های فارسی و انگلیسی با فیلتر دقیق مبالغ و تاریخ پشتیبانی می‌کند." />
+  <meta name="author" content="Amir Valizadeh" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0f766e" />
+
+  <link rel="canonical" href="https://amir-valizadeh.github.io/kodgir/banks/" />
+  <link rel="icon" type="image/png" href="../assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/style.css" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="fa_IR" />
+  <meta property="og:title" content="بانک‌ها و سرویس‌های پشتیبانی‌شده در کدگیر" />
+  <meta property="og:description" content="آزمایش آنلاین الگوریتم OtpExtractor روی پیامک بانک‌های ایرانی، سرویس‌های فارسی و کدهای انگلیسی." />
+  <meta property="og:url" content="https://amir-valizadeh.github.io/kodgir/banks/" />
+  <meta property="og:image" content="https://amir-valizadeh.github.io/kodgir/assets/featureGraphic.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "بانک‌ها و سرویس‌های پشتیبانی‌شده در کدگیر",
+    "description": "معرفی بانک‌های ایرانی و سرویس‌های بین‌المللی سازگار با موتور OtpExtractor و تست زنده پیامک‌ها.",
+    "author": { "@type": "Person", "name": "Amir Valizadeh" },
+    "mainEntityOfPage": "https://amir-valizadeh.github.io/kodgir/banks/"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "کدگیر", "item": "https://amir-valizadeh.github.io/kodgir/" },
+      { "@type": "ListItem", "position": 2, "name": "بانک‌ها و سرویس‌ها", "item": "https://amir-valizadeh.github.io/kodgir/banks/" }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="../">
+        <img src="../assets/icon.png" alt="آیکون کدگیر" width="38" height="38" />
+        <span>کدگیر (Kodgir)</span>
+      </a>
+      <nav class="nav-links" aria-label="منوی اصلی">
+        <a href="../">خانه</a>
+        <a href="../guide/">راهنمای نصب</a>
+        <a href="./" aria-current="page">بانک‌ها</a>
+        <a href="../privacy/">امنیت</a>
+        <a href="https://github.com/amir-valizadeh/kodgir" target="_blank" rel="noopener">گیتهاب</a>
+        <a class="lang-pill" href="../en/" hreflang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="breadcrumb" aria-label="مسیر صفحه">
+      <a href="../">کدگیر</a>
+      <span>/</span>
+      <span>بانک‌ها و سرویس‌ها</span>
+    </nav>
+
+    <section class="page-hero">
+      <h1>بانک‌ها و سرویس‌های پشتیبانی‌شده در کدگیر</h1>
+      <p class="lead">موتور <code>OtpExtractor</code> به‌جای قوانین سخت‌کدشده برای هر بانک، با تحلیل کلیدواژه‌ها و حذف هوشمند نویز، روی قالب پیامک تمام بانک‌های ایرانی و سرویس‌های بین‌المللی کار می‌کند.</p>
+    </section>
+
+    <section>
+      <div class="grid-2">
+        <article class="card">
+          <h3>بانک‌های ایرانی (رمز پویا / رمز دوم)</h3>
+          <p>استخراج دقیق رمز پویا بدون تداخل با مبلغ تراکنش، شماره کارت، ساعت و تاریخ:</p>
+          <div class="tag-cloud">
+            <span class="tag">بانک سامان</span>
+            <span class="tag">بانک ملت</span>
+            <span class="tag">بانک ملی</span>
+            <span class="tag">بانک پاسارگاد</span>
+            <span class="tag">بانک سپه</span>
+            <span class="tag">بانک تجارت</span>
+            <span class="tag">بانک صادرات</span>
+            <span class="tag">بانک کشاورزی</span>
+            <span class="tag">بانک رسالت</span>
+            <span class="tag">بلوبانک</span>
+            <span class="tag">بانک آینده</span>
+            <span class="tag">بانک شهر</span>
+            <span class="tag">اقتصاد نوین</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>سرویس‌های فارسی و بین‌المللی</h3>
+          <p>پشتیبانی از اعلان پیامک، ایمیل و پیام‌رسان‌ها برای کد ورود و احراز هویت:</p>
+          <div class="tag-cloud">
+            <span class="tag">دیجی‌کالا</span>
+            <span class="tag">اسنپ</span>
+            <span class="tag">تپسی</span>
+            <span class="tag">تلگرام</span>
+            <span class="tag">گوگل (G-code)</span>
+            <span class="tag">گیت‌هاب</span>
+            <span class="tag">سرویس‌های انگلیسی (OTP / PIN)</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>۴ مرحله فیلتر هوشمند پیامک (OtpExtractor)</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>۱. یکسان‌سازی متن</h3>
+          <p>تبدیل ارقام فارسی و عربی (<code>۰-۹</code>، <code>٠-٩</code>) به انگلیسی، یکسان‌سازی حروف عربی (<code>ي</code>، <code>ك</code>) و حذف کاراکترهای پنهان جهت‌دهی متن.</p>
+        </article>
+        <article class="card">
+          <h3>۲. حذف اطلاعات غیرمرتبط</h3>
+          <p>حذف ساعت (<code>21:42:35</code>)، تاریخ شمسی/میلادی، شماره کارت ۱۶ رقمی یا ماسک‌شده، شماره موبایل و مبالغ دارای <code>ریال</code>، <code>تومان</code>، <code>مبلغ</code> یا <code>مانده</code>.</p>
+        </article>
+        <article class="card">
+          <h3>۳. جست‌وجوی مبتنی بر کلیدواژه</h3>
+          <p>پیدا کردن عدد ۴ تا ۸ رقمی متصل به کلیدواژه‌هایی مثل <code>رمز پویا</code>، <code>رمز دوم</code>، <code>کد تایید</code>، <code>کد ورود</code>، <code>code</code>، <code>otp</code> و <code>verification</code>.</p>
+        </article>
+        <article class="card">
+          <h3>۴. حالت پشتیبان امن</h3>
+          <p>در پیام‌های کوتاه (کمتر از ۱۲۰ کاراکتر) که هیچ اصطلاح بانکی یا مالی ندارند، عدد مستقل ۴ تا ۶ رقمی شناسایی می‌شود.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>پیامک خود را همین‌جا آزمایش کنید</h2>
+      <div class="demo-card" data-otp-demo>
+        <div class="demo-header">
+          <span>تست زنده الگوریتم OtpExtractor</span>
+          <span class="demo-tag">بدون ارسال به سرور</span>
+        </div>
+        <div class="chip-row">
+          <button type="button" class="chip active" data-sample="mellat">بانک ملت</button>
+          <button type="button" class="chip" data-sample="saman">بانک سامان</button>
+          <button type="button" class="chip" data-sample="blu">بلوبانک</button>
+          <button type="button" class="chip" data-sample="digikala">دیجی‌کالا</button>
+          <button type="button" class="chip" data-sample="google">Google G-code</button>
+          <button type="button" class="chip" data-sample="balance">پیامک مانده حساب (باید رد شود)</button>
+        </div>
+        <textarea class="demo-textarea" aria-label="متن پیامک برای آزمایش استخراج کد">بانک ملت
+رمز پویا: ۵۲۹۱۸۴
+مبلغ: ۱,۲۵۰,۰۰۰ ریال
+تاریخ: ۱۴۰۳/۰۹/۲۴
+ساعت 18:30</textarea>
+        <div class="demo-result">
+          <span class="demo-result-label">کد استخراج‌شده:</span>
+          <div class="demo-actions">
+            <span class="otp-code">529184</span>
+            <button type="button" class="btn btn-secondary btn-sm demo-copy-btn">کپی</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="../">خانه</a>
+        <a href="../guide/">راهنمای نصب</a>
+        <a href="./">بانک‌ها</a>
+        <a href="../privacy/">امنیت</a>
+        <a href="../en/" hreflang="en">English</a>
+        <a href="https://github.com/amir-valizadeh/kodgir" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div>ساخته‌شده به‌صورت متن‌باز (GPL-3.0) توسط امیر ولی‌زاده</div>
+    </div>
+  </footer>
+
+  <script src="../assets/otp-demo.js" defer></script>
+</body>
+</html>

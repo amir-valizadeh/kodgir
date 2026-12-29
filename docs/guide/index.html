@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>راهنمای نصب کدگیر در سامسونگ و شیائومی — رفع خطای Play Protect و Restricted Settings</title>
+  <meta name="description" content="آموزش گام‌به‌گام نصب کدگیر (Kodgir) روی گوشی‌های سامسونگ و شیائومی: رفع هشدار Play Protect و Auto Blocker، فعال‌سازی Allow restricted settings در اندروید ۱۳ به بالا و تنظیم باتری بدون محدودیت." />
+  <meta name="author" content="Amir Valizadeh" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0f766e" />
+
+  <link rel="canonical" href="https://amir-valizadeh.github.io/kodgir/guide/" />
+  <link rel="icon" type="image/png" href="../assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/style.css" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="fa_IR" />
+  <meta property="og:title" content="راهنمای نصب کدگیر در سامسونگ و شیائومی" />
+  <meta property="og:description" content="حل مشکل خاکستری بودن دسترسی اعلان (Restricted Settings)، هشدار Play Protect و بسته شدن سرویس در پس‌زمینه." />
+  <meta property="og:url" content="https://amir-valizadeh.github.io/kodgir/guide/" />
+  <meta property="og:image" content="https://amir-valizadeh.github.io/kodgir/assets/featureGraphic.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "راهنمای نصب و تنظیم کدگیر در اندروید، سامسونگ و شیائومی",
+    "description": "مراحل کامل نصب APK کدگیر، عبور از محدودیت Restricted Settings و تنظیم باتری برای عملکرد بدون وقفه در پس‌زمینه.",
+    "step": [
+      {
+        "@type": "HowToStep",
+        "position": 1,
+        "name": "نصب فایل APK و عبور از Play Protect / Auto Blocker",
+        "text": "فایل APK رسمی را از GitHub Releases دانلود کنید. در صورت نمایش هشدار Play Protect روی More details و سپس Install anyway بزنید. در سامسونگ One UI اگر نصب مسدود شد Auto Blocker را موقتاً خاموش کنید."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 2,
+        "name": "باز کردن Allow restricted settings در اندروید ۱۳ به بالا",
+        "text": "یک بار در صفحه دسترسی اعلان روی کدگیر بزنید تا پیام محدودیت نمایش داده شود. سپس وارد App Info شده، منوی سه‌نقطه بالا را بزنید و گزینه Allow restricted settings را فعال کنید."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 3,
+        "name": "تنظیم باتری روی Unrestricted / بدون محدودیت",
+        "text": "در سامسونگ برنامه را از لیست Deep Sleeping Apps خارج کرده و باتری را روی Unrestricted بگذارید. در شیائومی HyperOS/MIUI گزینه Autostart و No restrictions را فعال کنید."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 4,
+        "name": "فعال‌سازی آپدیت خودکار با Obtainium",
+        "text": "برای دریافت سریع نسخه‌های جدید بدون نیاز به دانلود دستی، کدگیر را از طریق لینک Obtainium اضافه کنید."
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "کدگیر", "item": "https://amir-valizadeh.github.io/kodgir/" },
+      { "@type": "ListItem", "position": 2, "name": "راهنمای نصب", "item": "https://amir-valizadeh.github.io/kodgir/guide/" }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="../">
+        <img src="../assets/icon.png" alt="آیکون کدگیر" width="38" height="38" />
+        <span>کدگیر (Kodgir)</span>
+      </a>
+      <nav class="nav-links" aria-label="منوی اصلی">
+        <a href="../">خانه</a>
+        <a href="./" aria-current="page">راهنمای نصب</a>
+        <a href="../banks/">بانک‌ها</a>
+        <a href="../privacy/">امنیت</a>
+        <a href="https://github.com/amir-valizadeh/kodgir" target="_blank" rel="noopener">گیتهاب</a>
+        <a class="lang-pill" href="../en/" hreflang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="breadcrumb" aria-label="مسیر صفحه">
+      <a href="../">کدگیر</a>
+      <span>/</span>
+      <span>راهنمای نصب</span>
+    </nav>
+
+    <section class="page-hero">
+      <h1>راهنمای نصب کدگیر در سامسونگ و شیائومی</h1>
+      <p class="lead">تمام نکات مورد نیاز برای نصب بدون خطا، رفع هشدار Play Protect، باز کردن دسترسی اعلان در اندروید ۱۳/۱۴/۱۵ و جلوگیری از خوابیدن سرویس در پس‌زمینه.</p>
+    </section>
+
+    <section>
+      <div class="grid-2">
+        <article class="card">
+          <span class="step-num">۱</span>
+          <h3>نصب فایل APK و رفع هشدار Play Protect</h3>
+          <p>چون کدگیر خارج از گوگل‌پلی و مستقیماً از گیت‌هاب منتشر می‌شود، اندروید ممکن است هشدار «App blocked» یا «Play Protect» نشان دهد:</p>
+          <ol>
+            <li>فایل APK را از <a href="https://github.com/amir-valizadeh/kodgir/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> دانلود کنید.</li>
+            <li>در پنجره Play Protect روی <strong>More details</strong> بزنید و سپس <strong>Install anyway</strong> را انتخاب کنید.</li>
+            <li>اگر روی گوشی <strong>سامسونگ (One UI 6/7)</strong> نصب کلاً مسدود شد، به مسیر <strong>Settings → Security and privacy → Auto Blocker</strong> بروید، موقتاً خاموشش کنید، نصب را انجام دهید و دوباره روشنش کنید.</li>
+          </ol>
+        </article>
+
+        <article class="card">
+          <span class="step-num">۲</span>
+          <h3>رفع خاکستری بودن دسترسی اعلان (Restricted Settings)</h3>
+          <p>در اندروید ۱۳، ۱۴ و ۱۵ برای اپلیکیشن‌هایی که از فایل APK نصب می‌شوند، دسترسی اعلان در ابتدا قفل است:</p>
+          <ol>
+            <li>داخل کدگیر روی دکمه <strong>فعال‌سازی دسترسی</strong> بزنید تا تنظیمات اعلان باز شود.</li>
+            <li>یک بار روی <strong>کدگیر</strong> که خاکستری است بزنید تا پیام محدودیت امنیتی نمایش داده شود.</li>
+            <li>به کدگیر برگردید، روی <strong>App Info</strong> بزنید، منوی سه‌نقطه (<code>⋮</code>) بالا را باز کنید و <strong>Allow restricted settings</strong> را انتخاب کنید.</li>
+            <li>دوباره به صفحه دسترسی اعلان برگردید و تیک کدگیر را روشن کنید.</li>
+          </ol>
+        </article>
+
+        <article class="card">
+          <span class="step-num">۳</span>
+          <h3>تنظیم باتری برای سامسونگ و شیائومی</h3>
+          <p>برای اینکه سیستم‌عامل سرویس شنود اعلان را پس از مدتی نخواباند:</p>
+          <ul>
+            <li><strong>سامسونگ (One UI):</strong> وارد <strong>App Info → Battery → Unrestricted</strong> شوید و در <strong>Device care → Battery → Background usage limits</strong> مطمئن شوید کدگیر داخل <em>Deep sleeping apps</em> نیست.</li>
+            <li><strong>شیائومی (HyperOS / MIUI):</strong> در <strong>App Info</strong> گزینه <strong>Autostart</strong> را روشن کنید و در بخش <strong>Battery saver</strong> گزینه <strong>No restrictions</strong> را انتخاب نمایید.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="step-num">۴</span>
+          <h3>آپدیت خودکار با Obtainium</h3>
+          <p>اگر نمی‌خواهید هر بار برای آپدیت دستی به گیت‌هاب سر بزنید، با برنامه متن‌باز <strong>Obtainium</strong> می‌توانید کدگیر را مستقیماً به ریلیزهای رسمی گیت‌هاب متصل کنید.</p>
+          <div class="cta-row" style="margin-top:16px">
+            <a id="apk-download-btn" class="btn btn-primary btn-sm" href="https://github.com/amir-valizadeh/kodgir/releases/latest">دانلود مستقیم APK</a>
+            <a class="btn btn-secondary btn-sm" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.amirvalizadeh.kodgir%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Famir-valizadeh%2Fkodgir%22%2C%22author%22%3A%22amir-valizadeh%22%2C%22name%22%3A%22Kodgir%22%7D">افزودن به Obtainium</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="callout">
+        <p><strong>نکته امنیتی:</strong> پیش از نصب می‌توانید اثر انگشت SHA-256 فایل APK و گواهی امضا را در صفحه <a href="../privacy/">امنیت و حریم خصوصی کدگیر</a> بررسی کنید تا از اصالت فایل مطمئن شوید.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="../">خانه</a>
+        <a href="./">راهنمای نصب</a>
+        <a href="../banks/">بانک‌ها</a>
+        <a href="../privacy/">امنیت</a>
+        <a href="../en/" hreflang="en">English</a>
+        <a href="https://github.com/amir-valizadeh/kodgir" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div>ساخته‌شده به‌صورت متن‌باز (GPL-3.0) توسط امیر ولی‌زاده</div>
+    </div>
+  </footer>
+
+  <script src="../assets/otp-demo.js" defer></script>
+</body>
+</html>

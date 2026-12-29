@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>امنیت و حریم خصوصی کدگیر — اپلیکیشن ۱۰۰٪ آفلاین بدون مجوز اینترنت</title>
+  <meta name="description" content="بررسی دقیق مجوزها، امنیت و حریم خصوصی کدگیر (Kodgir): بدون مجوز INTERNET و READ_SMS، غیرفعال بودن بکاپ ابری، گواهی امضای رسمی SHA-256 و نتیجه اسکن VirusTotal." />
+  <meta name="author" content="Amir Valizadeh" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0f766e" />
+
+  <link rel="canonical" href="https://amir-valizadeh.github.io/kodgir/privacy/" />
+  <link rel="icon" type="image/png" href="../assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/style.css" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="fa_IR" />
+  <meta property="og:title" content="امنیت و حریم خصوصی کدگیر" />
+  <meta property="og:description" content="کدگیر هیچ مجوز اینترنت یا خواندن پیامک ندارد و تمام کد منبع آن با مجوز GPL-3.0 در گیت‌هاب قابل بررسی است." />
+  <meta property="og:url" content="https://amir-valizadeh.github.io/kodgir/privacy/" />
+  <meta property="og:image" content="https://amir-valizadeh.github.io/kodgir/assets/featureGraphic.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "امنیت و حریم خصوصی کدگیر",
+    "description": "جزئیات مجوزهای اندروید، گواهی امضای رسمی و نحوه تایید اصالت فایل APK کدگیر.",
+    "author": { "@type": "Person", "name": "Amir Valizadeh" },
+    "mainEntityOfPage": "https://amir-valizadeh.github.io/kodgir/privacy/"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "کدگیر", "item": "https://amir-valizadeh.github.io/kodgir/" },
+      { "@type": "ListItem", "position": 2, "name": "امنیت و حریم خصوصی", "item": "https://amir-valizadeh.github.io/kodgir/privacy/" }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="../">
+        <img src="../assets/icon.png" alt="آیکون کدگیر" width="38" height="38" />
+        <span>کدگیر (Kodgir)</span>
+      </a>
+      <nav class="nav-links" aria-label="منوی اصلی">
+        <a href="../">خانه</a>
+        <a href="../guide/">راهنمای نصب</a>
+        <a href="../banks/">بانک‌ها</a>
+        <a href="./" aria-current="page">امنیت</a>
+        <a href="https://github.com/amir-valizadeh/kodgir" target="_blank" rel="noopener">گیتهاب</a>
+        <a class="lang-pill" href="../en/" hreflang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="breadcrumb" aria-label="مسیر صفحه">
+      <a href="../">کدگیر</a>
+      <span>/</span>
+      <span>امنیت و حریم خصوصی</span>
+    </nav>
+
+    <section class="page-hero">
+      <h1>امنیت و حریم خصوصی کدگیر</h1>
+      <p class="lead">رمز پویا حساس‌ترین اطلاعات روی گوشی شماست؛ به همین دلیل کدگیر از ابتدا به‌صورت ۱۰۰٪ آفلاین و متن‌باز (GPL-3.0) طراحی شده تا عملاً امکان ارسال هیچ داده‌ای به بیرون وجود نداشته باشد.</p>
+    </section>
+
+    <section>
+      <div class="grid">
+        <article class="card">
+          <h3>بدون مجوز اینترنت</h3>
+          <p>مجوز <code>android.permission.INTERNET</code> در مانیفست برنامه تعریف نشده است؛ بنابراین سیستم‌عامل اندروید اجازهٔ هیچ ارتباط شبکه‌ای را به کدگیر نمی‌دهد.</p>
+        </article>
+        <article class="card">
+          <h3>بدون مجوز خواندن پیامک</h3>
+          <p>مجوز <code>READ_SMS</code> وجود ندارد. کدگیر تنها متن اعلان‌های ورودی را از طریق سرویس استاندارد <code>NotificationListenerService</code> به‌صورت لحظه‌ای می‌خواند.</p>
+        </article>
+        <article class="card">
+          <h3>بکاپ ابری غیرفعال</h3>
+          <p>با تنظیم <code>android:allowBackup="false"</code> تاریخچه ۱۵ کد اخیر روی گوشی شما باقی می‌ماند و به Google Drive یا سرویس‌های ابری ارسال نمی‌شود.</p>
+        </article>
+        <article class="card">
+          <h3>پاک‌سازی خودکار کلیپ‌بورد</h3>
+          <p>می‌توانید گزینه حذف خودکار کلیپ‌بورد پس از ۲ دقیقه را فعال کنید تا رمز پویا پس از استفاده روی کلیپ‌بورد گوشی باقی نماند.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>تایید اصالت فایل APK و گواهی امضا</h2>
+      <div class="card">
+        <table class="verify-table">
+          <tr><th>شناسه بسته (Package ID)</th><td><code>io.github.amirvalizadeh.kodgir</code></td></tr>
+          <tr><th>امضاکننده رسمی</th><td><code>CN=Amir Valizadeh, O=Kodgir, C=IR</code></td></tr>
+          <tr><th>SHA-256 گواهی امضا</th><td><code>8889e8730e8e8a18c23150b839a20a0f6159458c433a28c860c16478a02fc97e</code></td></tr>
+          <tr><th>SHA-256 فایل v1.2.0</th><td><code>ce2e08495664485eca959bf7a3cb480a923b4fe083e8d79f893d0c65975036ec</code></td></tr>
+          <tr><th>گزارش VirusTotal</th><td><a href="https://www.virustotal.com/gui/file/f9109383ed5a9b3b981f7c051ec791e9fe47c02fd6351dd9a3b4a2d0fe024df7" target="_blank" rel="noopener">نتیجه پاک 0/67 در VirusTotal (اسکن v1.0.2)</a></td></tr>
+          <tr><th>مجوز متن‌باز</th><td><a href="https://github.com/amir-valizadeh/kodgir/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="callout">
+        <p><strong>بررسی مستقل کد منبع:</strong> تمام کدهای اپلیکیشن بدون کتابخانه‌های ردیاب و بدون تبلیغات در <a href="https://github.com/amir-valizadeh/kodgir" target="_blank" rel="noopener">مخزن رسمی گیت‌هاب</a> قابل مطالعه و بیلد مستقل است.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="../">خانه</a>
+        <a href="../guide/">راهنمای نصب</a>
+        <a href="../banks/">بانک‌ها</a>
+        <a href="./">امنیت</a>
+        <a href="../en/" hreflang="en">English</a>
+        <a href="https://github.com/amir-valizadeh/kodgir" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div>ساخته‌شده به‌صورت متن‌باز (GPL-3.0) توسط امیر ولی‌زاده</div>
+    </div>
+  </footer>
+</body>
+</html>
