@@ -13,6 +13,15 @@ class OtpExtractorTest {
     }
 
     @Test
+    fun samanBankCafeBazaarOtpAndDebitSms() {
+        val otpSms = "بانک سامان\nخريد\nكافه بازار\nمبلغ 400,000 ريال\nرمز 889249\nزمان اعتبار رمز 20:23:26"
+        assertEquals("889249", OtpExtractor.extract(otpSms))
+
+        val debitSms = "بانك سامان\nبرداشت مبلغ 400,000 خريدکالا\nاز \u202A9621-888-3053894-1\u202C\nمانده 60,858,091\n1405/10/8\n20:22:27"
+        assertNull(OtpExtractor.extract(debitSms))
+    }
+
+    @Test
     fun iranianBanksRealFormats() {
         // Bank Mellat (Persian digits + validity seconds + currency)
         val mellat = "بانک ملت\nمبلغ 250,000 ریال\nرمز پویا: ۴۹۲۸۱۷\nمدت اعتبار 120 ثانیه"

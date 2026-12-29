@@ -34,4 +34,10 @@
     <string name="sandbox_code_label">Code:</string>
     <string name="sandbox_no_code">No valid verification code found.</string>
     <string name="toast_code_copied">Code copied: %1$s</string>
+    <string name="toast_tip_title">Enable \"Code copied\" alerts</string>
+    <string name="toast_tip_desc">Allow notifications for Kodgir so Android does not hide the background copy toast.</string>
+    <string name="btn_enable">Enable</string>
+    <string name="btn_xiaomi_autostart">Xiaomi Autostart</string>
+    <string name="xiaomi_autostart_tip">On Xiaomi/HyperOS, also turn on Autostart in App Info so Kodgir stays active after reboot.</string>
+    <string name="support_footer">Support: amirvalizadeh8731@gmail.com • kodgir.amirvalizadeh.dev</string>
 </resources>

@@ -1,0 +1,4 @@
+- Declared POST_NOTIFICATIONS permission and added in-app tip so background "Code copied" toasts are not suppressed on Android 13+
+- Auto-rebind NotificationListenerService when opening the app
+- Added Xiaomi/HyperOS Autostart shortcut and subtle support footer
+- Added unit test for Saman Bank Cafe Bazaar OTP & debit SMS pair

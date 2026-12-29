@@ -1,5 +1,6 @@
 package com.otpcopier
 
+import android.app.NotificationManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
@@ -9,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import android.service.notification.NotificationListenerService
 import android.widget.Toast
 
 object ClipboardHelper {
@@ -57,6 +59,53 @@ object ClipboardHelper {
     fun isIgnoringBatteryOptimizations(context: Context): Boolean {
         val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return true
         return pm.isIgnoringBatteryOptimizations(context.packageName)
+    }
+
+    fun areNotificationsEnabled(context: Context): Boolean {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return true
+        return nm.areNotificationsEnabled()
+    }
+
+    fun requestListenerRebind(context: Context) {
+        runCatching {
+            NotificationListenerService.requestRebind(
+                ComponentName(context, OtpNotificationListenerService::class.java)
+            )
+        }
+    }
+
+    fun isXiaomiDevice(): Boolean {
+        val m = Build.MANUFACTURER.lowercase()
+        return m.contains("xiaomi") || m.contains("redmi") || m.contains("poco")
+    }
+
+    fun openAppNotificationSettings(context: Context) {
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        }
+        val launched = runCatching {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        }.isSuccess
+        if (!launched) {
+            openAppInfoSettings(context)
+        }
+    }
+
+    fun openXiaomiAutostartSettings(context: Context) {
+        val intent = Intent().apply {
+            component = ComponentName(
+                "com.miui.securitycenter",
+                "com.miui.permcenter.autostart.AutoStartManagementActivity"
+            )
+        }
+        val launched = runCatching {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        }.isSuccess
+        if (!launched) {
+            openAppInfoSettings(context)
+        }
     }
 
     fun openNotificationListenerSettings(context: Context) {

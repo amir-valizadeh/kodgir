@@ -1,9 +1,13 @@
 package com.otpcopier
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -69,6 +73,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -158,12 +163,29 @@ private fun KodgirScreen() {
     var isBatteryUnrestricted by remember {
         mutableStateOf(ClipboardHelper.isIgnoringBatteryOptimizations(context))
     }
+    var areNotificationsEnabled by remember {
+        mutableStateOf(ClipboardHelper.areNotificationsEnabled(context))
+    }
+    val isXiaomi = remember { ClipboardHelper.isXiaomiDevice() }
+
+    val notifPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        areNotificationsEnabled = granted || ClipboardHelper.areNotificationsEnabled(context)
+        if (!areNotificationsEnabled) {
+            ClipboardHelper.openAppNotificationSettings(context)
+        }
+    }
 
     DisposableEffect(lifecycleOwner, context) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 hasNotificationAccess = ClipboardHelper.isNotificationListenerEnabled(context)
                 isBatteryUnrestricted = ClipboardHelper.isIgnoringBatteryOptimizations(context)
+                areNotificationsEnabled = ClipboardHelper.areNotificationsEnabled(context)
+                if (hasNotificationAccess) {
+                    ClipboardHelper.requestListenerRebind(context)
+                }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -249,11 +271,44 @@ private fun KodgirScreen() {
                 )
             }
 
+            if (hasNotificationAccess && !areNotificationsEnabled) {
+                item(key = "toast_tip") {
+                    TipCard(
+                        title = stringResource(R.string.toast_tip_title),
+                        description = stringResource(R.string.toast_tip_desc),
+                        actionLabel = stringResource(R.string.btn_enable),
+                        onAction = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                ClipboardHelper.openAppNotificationSettings(context)
+                            }
+                        }
+                    )
+                }
+            }
+
             if (hasNotificationAccess && !isBatteryUnrestricted) {
                 item(key = "battery_tip") {
-                    BatteryOptimizationCard(
-                        onOpenBatterySettings = {
+                    TipCard(
+                        title = stringResource(R.string.battery_tip_title),
+                        description = stringResource(R.string.battery_tip_desc),
+                        actionLabel = stringResource(R.string.btn_configure),
+                        onAction = {
                             ClipboardHelper.openBatteryOptimizationSettings(context)
+                        }
+                    )
+                }
+            }
+
+            if (hasNotificationAccess && isXiaomi) {
+                item(key = "xiaomi_autostart_tip") {
+                    TipCard(
+                        title = stringResource(R.string.btn_xiaomi_autostart),
+                        description = stringResource(R.string.xiaomi_autostart_tip),
+                        actionLabel = stringResource(R.string.btn_configure),
+                        onAction = {
+                            ClipboardHelper.openXiaomiAutostartSettings(context)
                         }
                     )
                 }
@@ -347,6 +402,18 @@ private fun KodgirScreen() {
                         ClipboardHelper.copyOtp(context, code)
                         copiedFeedbackKey = "sandbox"
                     }
+                )
+            }
+
+            item(key = "support_footer") {
+                Text(
+                    text = stringResource(R.string.support_footer),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp, bottom = 12.dp)
                 )
             }
         }
@@ -560,8 +627,11 @@ private fun HeroStatusCard(
 }
 
 @Composable
-private fun BatteryOptimizationCard(
-    onOpenBatterySettings: () -> Unit
+private fun TipCard(
+    title: String,
+    description: String,
+    actionLabel: String,
+    onAction: () -> Unit
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -581,17 +651,17 @@ private fun BatteryOptimizationCard(
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.battery_tip_title),
+                    text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = stringResource(R.string.battery_tip_desc),
+                    text = description,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
-            FilledTonalButton(onClick = onOpenBatterySettings) {
-                Text(stringResource(R.string.btn_configure))
+            FilledTonalButton(onClick = onAction) {
+                Text(actionLabel)
             }
         }
     }
