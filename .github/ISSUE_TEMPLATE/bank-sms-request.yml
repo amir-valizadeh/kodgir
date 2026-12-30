@@ -1,0 +1,42 @@
+name: درخواست پشتیبانی از پیامک بانک / Bank SMS Request
+description: گزارش فرمت پیامک رمز پویا یا کد تایید جدید | Report an unsupported bank or service OTP SMS format
+title: "[SMS] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### ⚠️ حریم خصوصی / Privacy Notice
+        - **لطفاً کد واقعی را با `123456` جایگزین کنید** و شماره کارت/حساب را با `****` بپوشانید.
+        - **Please replace the real OTP code with `123456`** and mask any card or account numbers (`****`).
+  - type: input
+    id: bank
+    attributes:
+      label: نام بانک یا سرویس / Bank or Service Name
+      placeholder: "مثلاً: بانک ملت / Mellat Bank"
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: نمونه پیامک (ناشناس‌شده) / Anonymized Sample SMS
+      description: متن دقیق پیامک را با کد ساختگی وارد کنید.
+      placeholder: |
+        رمز پویا: 123456
+        مبلغ: 500,000 ریال
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: کدی که باید کپی شود / Expected Code to Copy
+      placeholder: "123456"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: نسخه کدگیر و اندروید / App & Android Version
+      placeholder: "مثلاً: Kodgir v1.3.0 / Android 14"
+    validations:
+      required: false
