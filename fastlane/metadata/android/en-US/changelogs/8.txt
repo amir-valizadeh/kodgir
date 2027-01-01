@@ -1,0 +1,5 @@
+- Track live NotificationListenerService connection state and show a real Disconnected warning + Reconnect action instead of a false Active badge
+- Added self-healing background recovery: PackageManager component toggle rebind, 15-minute persisted JobScheduler watchdog, and BOOT_COMPLETED / MY_PACKAGE_REPLACED recovery
+- Added optional High-reliability mode (silent IMPORTANCE_MIN specialUse foreground notification) for aggressive OEMs (HyperOS/MIUI, Huawei/Honor, Vivo)
+- Generalized Autostart & Recents-lock guidance across Xiaomi/HyperOS, Huawei/Honor, Oppo/OnePlus/Realme, Vivo, and Tecno/Infinix
+- Added a zero-permission "Check for updates" button linking to kodgir.amirvalizadeh.dev/update/ without adding INTERNET permission

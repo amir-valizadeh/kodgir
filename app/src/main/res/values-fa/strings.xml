@@ -5,6 +5,10 @@
     <string name="status_needs_permission">نیاز به مجوز</string>
     <string name="status_active">فعال</string>
     <string name="status_paused">متوقف</string>
+    <string name="status_disconnected">قطع شده</string>
+    <string name="listener_disconnected_title">سرویس شنود اعلان‌ها قطع شده است</string>
+    <string name="listener_disconnected_desc">سیستم‌عامل سرویس پس‌زمینه را متوقف کرده است. روی اتصال مجدد بزنید یا دسترسی اعلان را یک بار خاموش و روشن کنید.</string>
+    <string name="btn_reconnect">اتصال مجدد</string>
     <string name="access_enabled_title">دسترسی به اعلان‌ها فعال است</string>
     <string name="access_disabled_title">دسترسی به اعلان‌ها غیرفعال است</string>
     <string name="access_enabled_desc">کدهای پیامکی و بانکی حتی هنگام بسته بودن برنامه شناسایی می‌شوند.</string>
@@ -37,8 +41,8 @@
     <string name="toast_tip_title">فعال‌سازی پیام «کد کپی شد»</string>
     <string name="toast_tip_desc">اعلان کدگیر را روشن کنید تا اندروید پیام کوتاه «کد کپی شد» را در پس‌زمینه مخفی نکند.</string>
     <string name="btn_enable">فعال‌سازی</string>
-    <string name="btn_xiaomi_autostart">شروع خودکار شیائومی</string>
-    <string name="xiaomi_autostart_tip">در گوشی‌های شیائومی (HyperOS/MIUI)، گزینه Autostart را هم روشن کنید تا سرویس پس از ری‌استارت قطع نشود.</string>
+    <string name="btn_xiaomi_autostart">شروع خودکار و قفل برنامه</string>
+    <string name="xiaomi_autostart_tip">در گوشی‌های شیائومی/HyperOS، هواوی/آنر، اوپو/وان‌پلاس/ریلمی و ویوو، گزینه Autostart را روشن کنید و کدگیر را در برنامه‌های اخیر (Recents) قفل کنید تا پاک‌کننده‌های سیستم آن را نبندند.</string>
     <string name="support_footer">پشتیبانی: amirvalizadeh8731@gmail.com • kodgir.amirvalizadeh.dev</string>
     <string name="auto_mark_read_title">خوانده‌شده کردن خودکار پیامک کد</string>
     <string name="auto_mark_read_enabled_desc">پس از کپی کد، علامت پیام نخوانده به‌صورت خودکار پاک می‌شود</string>
@@ -48,4 +52,12 @@
     <string name="muted_prefix">بی‌صدا: %1$s ×</string>
     <string name="cd_mute_app">نادیده گرفتن این برنامه</string>
     <string name="cd_delete_code">حذف کد</string>
+    <string name="keep_alive_title">حالت پایداری بالا</string>
+    <string name="keep_alive_enabled_desc">اعلان بی‌صدا سرویس را در گوشی‌های سخت‌گیر (شیائومی، هواوی، ویوو) زنده نگه می‌دارد</string>
+    <string name="keep_alive_disabled_desc">اعلان بی‌صدای اختیاری برای زمانی که سیستم هنوز کدگیر را در پس‌زمینه می‌بندد</string>
+    <string name="keep_alive_channel_name">پایداری پس‌زمینه</string>
+    <string name="keep_alive_notif_title">کدگیر در پس‌زمینه فعال است</string>
+    <string name="keep_alive_notif_text">در حال پایش اعلان‌ها برای کپی خودکار کد تایید</string>
+    <string name="btn_check_updates">بررسی نسخه جدید</string>
+    <string name="version_label">نسخه %1$s</string>
 </resources>

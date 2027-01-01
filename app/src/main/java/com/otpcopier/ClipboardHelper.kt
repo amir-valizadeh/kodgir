@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -13,8 +14,8 @@ import android.os.Looper
 import android.os.PersistableBundle
 import android.os.PowerManager
 import android.provider.Settings
-import android.service.notification.NotificationListenerService
 import android.widget.Toast
+import java.util.Locale
 
 object ClipboardHelper {
 
@@ -103,16 +104,18 @@ object ClipboardHelper {
     }
 
     fun requestListenerRebind(context: Context) {
-        runCatching {
-            NotificationListenerService.requestRebind(
-                ComponentName(context, OtpNotificationListenerService::class.java)
-            )
-        }
+        ListenerKeepAlive.rebindIfNeeded(context, forceToggle = false)
     }
 
-    fun isXiaomiDevice(): Boolean {
+    fun needsOemAutostartGuidance(): Boolean {
         val m = Build.MANUFACTURER.lowercase()
-        return m.contains("xiaomi") || m.contains("redmi") || m.contains("poco")
+        return listOf(
+            "xiaomi", "redmi", "poco",
+            "huawei", "honor",
+            "oppo", "realme", "oneplus",
+            "vivo", "iqoo",
+            "tecno", "infinix"
+        ).any { m.contains(it) }
     }
 
     fun openNotificationListenerSettings(context: Context) {
@@ -147,20 +150,38 @@ object ClipboardHelper {
         }
     }
 
-    fun openXiaomiAutostartSettings(context: Context) {
-        val intent = Intent().apply {
-            component = ComponentName(
-                "com.miui.securitycenter",
-                "com.miui.permcenter.autostart.AutoStartManagementActivity"
+    fun openOemAutostartSettings(context: Context) {
+        val m = Build.MANUFACTURER.lowercase()
+        val candidates = when {
+            m.contains("xiaomi") || m.contains("redmi") || m.contains("poco") -> listOf(
+                ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")
             )
+            m.contains("huawei") || m.contains("honor") -> listOf(
+                ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
+                ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity")
+            )
+            m.contains("oppo") || m.contains("realme") || m.contains("oneplus") -> listOf(
+                ComponentName("com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"),
+                ComponentName("com.oplus.safecenter", "com.oplus.safecenter.startupapp.StartupAppListActivity"),
+                ComponentName("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity")
+            )
+            m.contains("vivo") || m.contains("iqoo") -> listOf(
+                ComponentName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"),
+                ComponentName("com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager")
+            )
+            else -> emptyList()
         }
-        val launched = runCatching {
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(intent)
-        }.isSuccess
-        if (!launched) {
-            openAppInfoSettings(context)
+
+        for (component in candidates) {
+            val intent = Intent().apply {
+                this.component = component
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            if (runCatching { context.startActivity(intent) }.isSuccess) {
+                return
+            }
         }
+        openAppInfoSettings(context)
     }
 
     fun openAppInfoSettings(context: Context) {
@@ -180,6 +201,35 @@ object ClipboardHelper {
         if (!started) {
             openAppInfoSettings(context)
         }
+    }
+
+    fun getAppVersionName(context: Context): String {
+        return runCatching {
+            val pm = context.packageManager
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getPackageInfo(context.packageName, 0)
+            }
+            info.versionName.orEmpty()
+        }.getOrDefault("")
+    }
+
+    fun openUpdateCheckPage(context: Context) {
+        val version = getAppVersionName(context)
+        val lang = if (Locale.getDefault().language == "fa") "fa" else "en"
+        val uri = Uri.parse("https://kodgir.amirvalizadeh.dev/update/")
+            .buildUpon()
+            .apply {
+                if (version.isNotBlank()) appendQueryParameter("v", version)
+                appendQueryParameter("lang", lang)
+            }
+            .build()
+        val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runCatching { context.startActivity(intent) }
     }
 
     private fun startSettingsIntent(context: Context, intent: Intent) {

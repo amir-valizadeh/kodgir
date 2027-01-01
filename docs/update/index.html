@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>بررسی نسخه جدید کدگیر (Kodgir)</title>
+  <meta name="description" content="بررسی آنلاین آخرین نسخه رسمی کدگیر (Kodgir) بدون نیاز به مجوز اینترنت در اپلیکیشن." />
+  <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="icon" type="image/png" href="../assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="../">
+        <img src="../assets/icon.png" alt="Kodgir" width="38" height="38" />
+        <span id="brand-text">کدگیر (Kodgir)</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a id="nav-home" href="../">خانه</a>
+        <a id="nav-guide" href="../guide/">راهنمای نصب</a>
+        <a id="nav-privacy" href="../privacy/">امنیت</a>
+        <a id="nav-github" href="https://github.com/amir-valizadeh/kodgir" target="_blank" rel="noopener">گیت‌هاب</a>
+        <a id="lang-toggle" class="lang-pill" href="?lang=en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" style="padding-block: 40px 56px; max-width: 720px;">
+    <section class="card" style="padding: 26px;">
+      <div class="badges" style="margin-bottom: 14px;">
+        <span class="badge" id="status-badge">در حال بررسی...</span>
+        <span class="badge" id="installed-badge" style="display:none;"></span>
+        <span class="badge" id="latest-badge" style="display:none;"></span>
+      </div>
+
+      <h1 id="page-title" style="font-size: clamp(1.45rem, 3vw, 1.9rem); margin-bottom: 10px;">بررسی نسخه جدید کدگیر</h1>
+      <p class="lead" id="status-message" style="margin-bottom: 20px;">در حال دریافت اطلاعات آخرین نسخه رسمی از GitHub Releases...</p>
+      <p id="release-date" style="color: var(--muted); font-size: 0.88rem; margin: -12px 0 18px; display:none;"></p>
+
+      <div class="cta-row" style="margin-bottom: 18px;">
+        <a id="download-btn" class="btn btn-primary" href="https://github.com/amir-valizadeh/kodgir/releases/latest" target="_blank" rel="noopener">دانلود آخرین نسخه APK</a>
+        <a id="obtainium-btn" class="btn btn-secondary" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.amirvalizadeh.kodgir%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Famir-valizadeh%2Fkodgir%22%2C%22author%22%3A%22amir-valizadeh%22%2C%22name%22%3A%22Kodgir%22%7D" target="_blank" rel="noopener">آپدیت خودکار با Obtainium</a>
+      </div>
+
+      <p id="offline-note" style="color: var(--muted); font-size: 0.86rem; margin: 0;">کدگیر همچنان ۱۰۰٪ آفلاین است و هیچ مجوز اینترنتی (INTERNET) ندارد؛ این صفحه فقط در مرورگر شما باز می‌شود.</p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const FALLBACK_LATEST = '1.3.1';
+      const RELEASES_URL = 'https://github.com/amir-valizadeh/kodgir/releases/latest';
+      const API_URL = 'https://api.github.com/repos/amir-valizadeh/kodgir/releases/latest';
+
+      const params = new URLSearchParams(window.location.search);
+      const lang = params.get('lang') === 'en' ? 'en' : 'fa';
+      const installedRaw = (params.get('v') || '').trim().replace(/^v/i, '');
+      const installed = /^\d+(?:\.\d+)*$/.test(installedRaw) ? installedRaw : '';
+
+      const copy = {
+        fa: {
+          docTitle: 'بررسی نسخه جدید کدگیر (Kodgir)',
+          navHome: 'خانه',
+          navGuide: 'راهنمای نصب',
+          navPrivacy: 'امنیت',
+          navGithub: 'گیت‌هاب',
+          langLabel: 'English',
+          otherLang: 'en',
+          checking: 'در حال بررسی...',
+          upToDateBadge: 'به‌روز هستید',
+          updateAvailableBadge: 'نسخه جدید موجود است',
+          latestOnlyBadge: 'آخرین نسخه رسمی',
+          installedPrefix: 'نسخه نصب‌شده: ',
+          latestPrefix: 'آخرین نسخه: ',
+          datePrefix: 'تاریخ انتشار: ',
+          titleUpToDate: 'کدگیر شما به‌روز است',
+          msgUpToDate: (l) => 'نسخه ' + l + ' آخرین نسخه رسمی منتشرشده در گیت‌هاب است. برای دریافت خودکار آپدیت‌های بعدی می‌توانید از Obtainium استفاده کنید.',
+          titleUpdateAvailable: (l) => 'نسخه جدید ' + l + ' منتشر شده است',
+          msgUpdateAvailable: (i, l) => 'شما از نسخه ' + i + ' استفاده می‌کنید. برای بهبود پایداری و رفع خطاها به نسخه ' + l + ' به‌روزرسانی کنید.',
+          titleLatest: (l) => 'آخرین نسخه رسمی: ' + l,
+          msgLatest: 'می‌توانید فایل APK رسمی را مستقیم از گیت‌هاب دانلود کنید یا برای آپدیت خودکار از Obtainium استفاده کنید.',
+          downloadBtn: 'دانلود آخرین نسخه APK',
+          releaseNotesBtn: 'مشاهده تغییرات نسخه',
+          obtainiumBtn: 'آپدیت خودکار با Obtainium',
+          offlineNote: 'کدگیر همچنان ۱۰۰٪ آفلاین است و هیچ مجوز اینترنتی (INTERNET) ندارد؛ این صفحه فقط در مرورگر شما باز می‌شود.'
+        },
+        en: {
+          docTitle: 'Kodgir Update Check',
+          navHome: 'Home',
+          navGuide: 'Guide',
+          navPrivacy: 'Privacy',
+          navGithub: 'GitHub',
+          langLabel: 'فارسی',
+          otherLang: 'fa',
+          checking: 'Checking...',
+          upToDateBadge: 'Up to date',
+          updateAvailableBadge: 'Update available',
+          latestOnlyBadge: 'Latest release',
+          installedPrefix: 'Installed: ',
+          latestPrefix: 'Latest: ',
+          datePrefix: 'Released: ',
+          titleUpToDate: 'Kodgir is up to date',
+          msgUpToDate: (l) => 'Version ' + l + ' is the latest official release on GitHub. Use Obtainium for automatic future update alerts.',
+          titleUpdateAvailable: (l) => 'New version ' + l + ' is available',
+          msgUpdateAvailable: (i, l) => 'You are currently on version ' + i + '. Update to version ' + l + ' for the latest reliability fixes and features.',
+          titleLatest: (l) => 'Latest official release: ' + l,
+          msgLatest: 'Download the signed APK directly from GitHub Releases or add Kodgir to Obtainium for automatic updates.',
+          downloadBtn: 'Download Latest APK',
+          releaseNotesBtn: 'View release notes',
+          obtainiumBtn: 'Auto-update with Obtainium',
+          offlineNote: 'Kodgir remains 100% offline with zero INTERNET permission — this check only runs in your browser.'
+        }
+      }[lang];
+
+      const html = document.documentElement;
+      html.lang = lang;
+      html.dir = lang === 'fa' ? 'rtl' : 'ltr';
+      document.title = copy.docTitle;
+
+      const setText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+
+      setText('nav-home', copy.navHome);
+      setText('nav-guide', copy.navGuide);
+      setText('nav-privacy', copy.navPrivacy);
+      setText('nav-github', copy.navGithub);
+      setText('status-badge', copy.checking);
+      setText('download-btn', copy.downloadBtn);
+      setText('obtainium-btn', copy.obtainiumBtn);
+      setText('offline-note', copy.offlineNote);
+
+      const navHome = document.getElementById('nav-home');
+      if (navHome) navHome.href = lang === 'en' ? '../en/' : '../';
+
+      const langToggle = document.getElementById('lang-toggle');
+      if (langToggle) {
+        const nextParams = new URLSearchParams(window.location.search);
+        nextParams.set('lang', copy.otherLang);
+        langToggle.href = '?' + nextParams.toString();
+        langToggle.textContent = copy.langLabel;
+      }
+
+      if (installed) {
+        const installedBadge = document.getElementById('installed-badge');
+        installedBadge.textContent = copy.installedPrefix + 'v' + installed;
+        installedBadge.style.display = 'inline-block';
+      }
+
+      function compareVersions(a, b) {
+        const pa = a.split('.').map((n) => parseInt(n, 10) || 0);
+        const pb = b.split('.').map((n) => parseInt(n, 10) || 0);
+        const len = Math.max(pa.length, pb.length);
+        for (let i = 0; i < len; i++) {
+          const da = pa[i] || 0;
+          const db = pb[i] || 0;
+          if (da !== db) return da < db ? -1 : 1;
+        }
+        return 0;
+      }
+
+      function isSafeGithubUrl(url) {
+        return typeof url === 'string' && url.startsWith('https://github.com/');
+      }
+
+      function renderResult(latest, downloadUrl, releaseUrl, publishedDate) {
+        const safeLatest = /^\d+(?:\.\d+)*$/.test(latest) ? latest : FALLBACK_LATEST;
+        const safeDownload = isSafeGithubUrl(downloadUrl) ? downloadUrl : RELEASES_URL;
+        const safeRelease = isSafeGithubUrl(releaseUrl) ? releaseUrl : RELEASES_URL;
+
+        const latestBadge = document.getElementById('latest-badge');
+        latestBadge.textContent = copy.latestPrefix + 'v' + safeLatest;
+        latestBadge.style.display = 'inline-block';
+
+        const statusBadge = document.getElementById('status-badge');
+        const downloadBtn = document.getElementById('download-btn');
+
+        if (publishedDate) {
+          const dateEl = document.getElementById('release-date');
+          dateEl.textContent = copy.datePrefix + publishedDate;
+          dateEl.style.display = 'block';
+        }
+
+        if (!installed) {
+          statusBadge.textContent = copy.latestOnlyBadge;
+          setText('page-title', copy.titleLatest('v' + safeLatest));
+          setText('status-message', copy.msgLatest);
+          downloadBtn.href = safeDownload;
+          downloadBtn.textContent = copy.downloadBtn;
+          return;
+        }
+
+        if (compareVersions(installed, safeLatest) < 0) {
+          statusBadge.textContent = copy.updateAvailableBadge;
+          statusBadge.style.background = 'rgba(45, 212, 191, 0.2)';
+          statusBadge.style.color = 'var(--primary)';
+          statusBadge.style.borderColor = 'var(--border-strong)';
+          setText('page-title', copy.titleUpdateAvailable('v' + safeLatest));
+          setText('status-message', copy.msgUpdateAvailable('v' + installed, 'v' + safeLatest));
+          downloadBtn.href = safeDownload;
+          downloadBtn.textContent = copy.downloadBtn;
+        } else {
+          statusBadge.textContent = copy.upToDateBadge;
+          statusBadge.style.background = 'rgba(34, 197, 94, 0.16)';
+          statusBadge.style.color = '#86efac';
+          statusBadge.style.borderColor = 'rgba(34, 197, 94, 0.35)';
+          setText('page-title', copy.titleUpToDate);
+          setText('status-message', copy.msgUpToDate('v' + safeLatest));
+          downloadBtn.href = safeRelease;
+          downloadBtn.textContent = copy.releaseNotesBtn;
+          downloadBtn.className = 'btn btn-secondary';
+          const obtainiumBtn = document.getElementById('obtainium-btn');
+          obtainiumBtn.className = 'btn btn-primary';
+        }
+      }
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4000);
+
+      fetch(API_URL, {
+        headers: { Accept: 'application/vnd.github+json' },
+        signal: controller.signal
+      })
+        .then((res) => (res.ok ? res.json() : Promise.reject(new Error('HTTP ' + res.status))))
+        .then((data) => {
+          const tag = typeof data.tag_name === 'string' ? data.tag_name.trim().replace(/^v/i, '') : FALLBACK_LATEST;
+          const assets = Array.isArray(data.assets) ? data.assets : [];
+          const apkAsset = assets.find((a) => typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk'));
+          const downloadUrl = apkAsset && isSafeGithubUrl(apkAsset.browser_download_url)
+            ? apkAsset.browser_download_url
+            : (isSafeGithubUrl(data.html_url) ? data.html_url : RELEASES_URL);
+          const releaseUrl = isSafeGithubUrl(data.html_url) ? data.html_url : RELEASES_URL;
+          const dateStr = typeof data.published_at === 'string' ? data.published_at.slice(0, 10) : '';
+          renderResult(tag, downloadUrl, releaseUrl, dateStr);
+        })
+        .catch(() => {
+          renderResult(FALLBACK_LATEST, RELEASES_URL, RELEASES_URL, '');
+        })
+        .finally(() => clearTimeout(timer));
+    })();
+  </script>
+</body>
+</html>

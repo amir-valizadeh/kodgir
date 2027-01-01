@@ -173,7 +173,10 @@ private fun KodgirScreen() {
     var areNotificationsEnabled by remember {
         mutableStateOf(ClipboardHelper.areNotificationsEnabled(context))
     }
-    val isXiaomi = remember { ClipboardHelper.isXiaomiDevice() }
+    val isListenerConnected by OtpNotificationListenerService.isConnected.collectAsStateWithLifecycle()
+    var showDisconnectedWarning by remember { mutableStateOf(false) }
+    val needsOemAutostart = remember { ClipboardHelper.needsOemAutostartGuidance() }
+    val appVersion = remember { ClipboardHelper.getAppVersionName(context) }
 
     val notifPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -191,7 +194,10 @@ private fun KodgirScreen() {
                 isBatteryUnrestricted = ClipboardHelper.isIgnoringBatteryOptimizations(context)
                 areNotificationsEnabled = ClipboardHelper.areNotificationsEnabled(context)
                 if (hasNotificationAccess) {
-                    ClipboardHelper.requestListenerRebind(context)
+                    ListenerKeepAlive.schedule(context)
+                    ListenerKeepAlive.rebindIfNeeded(context, forceToggle = false)
+                } else {
+                    ListenerKeepAlive.cancel(context)
                 }
             }
         }
@@ -205,6 +211,8 @@ private fun KodgirScreen() {
         .collectAsStateWithLifecycle(initialValue = false)
     val autoMarkReadEnabled by OtpStore.autoMarkReadFlow(context)
         .collectAsStateWithLifecycle(initialValue = false)
+    val keepAliveEnabled by OtpStore.keepAliveNotificationFlow(context)
+        .collectAsStateWithLifecycle(initialValue = false)
     val recentCodes by OtpStore.recentCodesFlow(context)
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val mutedPackages by OtpStore.mutedPackagesFlow(context)
@@ -217,6 +225,21 @@ private fun KodgirScreen() {
     var testedCode by rememberSaveable { mutableStateOf<String?>(OtpExtractor.extract(initialSample)) }
     var hasTested by rememberSaveable { mutableStateOf(true) }
     var copiedFeedbackKey by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(hasNotificationAccess, isListenerConnected) {
+        if (!hasNotificationAccess || isListenerConnected) {
+            showDisconnectedWarning = false
+            return@LaunchedEffect
+        }
+        delay(800)
+        if (!OtpNotificationListenerService.isConnected.value) {
+            ListenerKeepAlive.rebindIfNeeded(context, forceToggle = true)
+        }
+        delay(1200)
+        if (!OtpNotificationListenerService.isConnected.value) {
+            showDisconnectedWarning = true
+        }
+    }
 
     LaunchedEffect(copiedFeedbackKey) {
         if (copiedFeedbackKey != null) {
@@ -249,7 +272,8 @@ private fun KodgirScreen() {
                 actions = {
                     StatusPill(
                         active = hasNotificationAccess && autoCopyEnabled,
-                        hasAccess = hasNotificationAccess
+                        hasAccess = hasNotificationAccess,
+                        isDisconnected = hasNotificationAccess && showDisconnectedWarning && !isListenerConnected
                     )
                 }
             )
@@ -268,6 +292,7 @@ private fun KodgirScreen() {
                     autoCopyEnabled = autoCopyEnabled,
                     autoClearEnabled = autoClearEnabled,
                     autoMarkReadEnabled = autoMarkReadEnabled,
+                    keepAliveEnabled = keepAliveEnabled,
                     onToggleAutoCopy = { checked ->
                         scope.launch { OtpStore.setAutoCopyEnabled(context, checked) }
                     },
@@ -277,6 +302,12 @@ private fun KodgirScreen() {
                     onToggleAutoMarkRead = { checked ->
                         scope.launch { OtpStore.setAutoMarkRead(context, checked) }
                     },
+                    onToggleKeepAlive = { checked ->
+                        scope.launch { OtpStore.setKeepAliveNotification(context, checked) }
+                        if (checked && !areNotificationsEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    },
                     onOpenNotificationSettings = {
                         ClipboardHelper.openNotificationListenerSettings(context)
                     },
@@ -284,6 +315,27 @@ private fun KodgirScreen() {
                         ClipboardHelper.openAppInfoSettings(context)
                     }
                 )
+            }
+
+            if (hasNotificationAccess && showDisconnectedWarning && !isListenerConnected) {
+                item(key = "listener_disconnected_tip") {
+                    TipCard(
+                        title = stringResource(R.string.listener_disconnected_title),
+                        description = stringResource(R.string.listener_disconnected_desc),
+                        actionLabel = stringResource(R.string.btn_reconnect),
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        onAction = {
+                            scope.launch {
+                                ListenerKeepAlive.rebindIfNeeded(context, forceToggle = true)
+                                delay(1200)
+                                if (!OtpNotificationListenerService.isConnected.value) {
+                                    ClipboardHelper.openNotificationListenerSettings(context)
+                                }
+                            }
+                        }
+                    )
+                }
             }
 
             if (hasNotificationAccess && !areNotificationsEnabled) {
@@ -316,14 +368,14 @@ private fun KodgirScreen() {
                 }
             }
 
-            if (hasNotificationAccess && isXiaomi) {
-                item(key = "xiaomi_autostart_tip") {
+            if (hasNotificationAccess && needsOemAutostart) {
+                item(key = "oem_autostart_tip") {
                     TipCard(
                         title = stringResource(R.string.btn_xiaomi_autostart),
                         description = stringResource(R.string.xiaomi_autostart_tip),
                         actionLabel = stringResource(R.string.btn_configure),
                         onAction = {
-                            ClipboardHelper.openXiaomiAutostartSettings(context)
+                            ClipboardHelper.openOemAutostartSettings(context)
                         }
                     )
                 }
@@ -460,34 +512,58 @@ private fun KodgirScreen() {
             }
 
             item(key = "support_footer") {
-                Text(
-                    text = stringResource(R.string.support_footer),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 4.dp, bottom = 12.dp)
-                )
+                        .padding(top = 4.dp, bottom = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (appVersion.isNotBlank()) {
+                            Text(
+                                text = stringResource(R.string.version_label, appVersion),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        TextButton(
+                            onClick = { ClipboardHelper.openUpdateCheckPage(context) },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                        ) {
+                            Text(stringResource(R.string.btn_check_updates))
+                        }
+                    }
+                    Text(
+                        text = stringResource(R.string.support_footer),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun StatusPill(active: Boolean, hasAccess: Boolean) {
+private fun StatusPill(active: Boolean, hasAccess: Boolean, isDisconnected: Boolean = false) {
     val bgColor = when {
-        !hasAccess -> MaterialTheme.colorScheme.errorContainer
+        !hasAccess || isDisconnected -> MaterialTheme.colorScheme.errorContainer
         active -> MaterialTheme.colorScheme.primaryContainer
         else -> MaterialTheme.colorScheme.surfaceVariant
     }
     val fgColor = when {
-        !hasAccess -> MaterialTheme.colorScheme.onErrorContainer
+        !hasAccess || isDisconnected -> MaterialTheme.colorScheme.onErrorContainer
         active -> MaterialTheme.colorScheme.onPrimaryContainer
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val label = when {
         !hasAccess -> stringResource(R.string.status_needs_permission)
+        isDisconnected -> stringResource(R.string.status_disconnected)
         active -> stringResource(R.string.status_active)
         else -> stringResource(R.string.status_paused)
     }
@@ -524,9 +600,11 @@ private fun HeroStatusCard(
     autoCopyEnabled: Boolean,
     autoClearEnabled: Boolean,
     autoMarkReadEnabled: Boolean,
+    keepAliveEnabled: Boolean,
     onToggleAutoCopy: (Boolean) -> Unit,
     onToggleAutoClear: (Boolean) -> Unit,
     onToggleAutoMarkRead: (Boolean) -> Unit,
+    onToggleKeepAlive: (Boolean) -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onOpenAppInfo: () -> Unit
 ) {
@@ -678,6 +756,35 @@ private fun HeroStatusCard(
                         onCheckedChange = onToggleAutoMarkRead
                     )
                 }
+                HorizontalDivider(color = contentColor.copy(alpha = 0.14f))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 12.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.keep_alive_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = stringResource(
+                                if (keepAliveEnabled) R.string.keep_alive_enabled_desc else R.string.keep_alive_disabled_desc
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = contentColor.copy(alpha = 0.8f)
+                        )
+                    }
+                    Switch(
+                        checked = keepAliveEnabled,
+                        onCheckedChange = onToggleKeepAlive
+                    )
+                }
             } else {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -716,13 +823,15 @@ private fun TipCard(
     title: String,
     description: String,
     actionLabel: String,
+    containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
     onAction: () -> Unit
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+        color = containerColor,
+        contentColor = contentColor
     ) {
         Row(
             modifier = Modifier.padding(14.dp),

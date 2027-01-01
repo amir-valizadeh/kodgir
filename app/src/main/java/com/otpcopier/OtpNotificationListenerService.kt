@@ -1,7 +1,12 @@
 package com.otpcopier
 
 import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -9,8 +14,12 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -23,6 +32,7 @@ class OtpNotificationListenerService : NotificationListenerService() {
     )
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var keepAliveCollectorJob: Job? = null
     private val dedupeLock = Any()
     private val recentCodes = HashMap<String, Long>()
     private val activeNotificationCodes = LinkedHashMap<String, String>()
@@ -94,16 +104,85 @@ class OtpNotificationListenerService : NotificationListenerService() {
         }
     }
 
+    override fun onListenerConnected() {
+        super.onListenerConnected()
+        _isConnected.value = true
+        ListenerKeepAlive.schedule(applicationContext)
+        keepAliveCollectorJob?.cancel()
+        keepAliveCollectorJob = serviceScope.launch {
+            OtpStore.keepAliveNotificationFlow(applicationContext).collect { enabled ->
+                withContext(Dispatchers.Main) {
+                    updateForegroundKeepAlive(enabled)
+                }
+            }
+        }
+    }
+
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
+        keepAliveCollectorJob?.cancel()
+        keepAliveCollectorJob = null
+        updateForegroundKeepAlive(false)
+        _isConnected.value = false
+        ListenerKeepAlive.schedule(applicationContext)
         runCatching {
             requestRebind(ComponentName(this, OtpNotificationListenerService::class.java))
         }
     }
 
     override fun onDestroy() {
+        keepAliveCollectorJob?.cancel()
+        keepAliveCollectorJob = null
+        updateForegroundKeepAlive(false)
+        _isConnected.value = false
         super.onDestroy()
         serviceScope.cancel()
+    }
+
+    private fun updateForegroundKeepAlive(enabled: Boolean) {
+        if (!enabled) {
+            runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+            return
+        }
+        val nm = getSystemService(NotificationManager::class.java) ?: return
+        val channel = NotificationChannel(
+            KEEP_ALIVE_CHANNEL_ID,
+            getString(R.string.keep_alive_channel_name),
+            NotificationManager.IMPORTANCE_MIN
+        ).apply {
+            setShowBadge(false)
+            setSound(null, null)
+            enableVibration(false)
+        }
+        nm.createNotificationChannel(channel)
+
+        val contentIntent = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = Notification.Builder(this, KEEP_ALIVE_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setContentTitle(getString(R.string.keep_alive_notif_title))
+            .setContentText(getString(R.string.keep_alive_notif_text))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(Notification.CATEGORY_SERVICE)
+            .setContentIntent(contentIntent)
+            .build()
+
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(
+                    KEEP_ALIVE_NOTIFICATION_ID,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                )
+            } else {
+                startForeground(KEEP_ALIVE_NOTIFICATION_ID, notification)
+            }
+        }
     }
 
     @Suppress("DEPRECATION")
@@ -214,5 +293,10 @@ class OtpNotificationListenerService : NotificationListenerService() {
     companion object {
         private const val DEDUPE_WINDOW_MS = 10_000L
         private const val MAX_ACTIVE_NOTIFS = 100
+        private const val KEEP_ALIVE_CHANNEL_ID = "kodgir_keep_alive"
+        private const val KEEP_ALIVE_NOTIFICATION_ID = 4201
+
+        private val _isConnected = MutableStateFlow(false)
+        val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
     }
 }

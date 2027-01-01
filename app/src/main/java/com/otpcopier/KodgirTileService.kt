@@ -25,6 +25,9 @@ class KodgirTileService : TileService() {
                 ClipboardHelper.openNotificationListenerSettings(this@KodgirTileService)
                 return@launch
             }
+            if (!OtpNotificationListenerService.isConnected.value) {
+                ListenerKeepAlive.rebindIfNeeded(this@KodgirTileService, forceToggle = true)
+            }
             val current = OtpStore.isAutoCopyEnabled(this@KodgirTileService)
             OtpStore.setAutoCopyEnabled(this@KodgirTileService, !current)
             refreshTile()
@@ -35,6 +38,10 @@ class KodgirTileService : TileService() {
         tileScope.launch {
             val tile = qsTile ?: return@launch
             val hasAccess = ClipboardHelper.isNotificationListenerEnabled(this@KodgirTileService)
+            if (hasAccess && !OtpNotificationListenerService.isConnected.value) {
+                ListenerKeepAlive.schedule(this@KodgirTileService)
+                ListenerKeepAlive.rebindIfNeeded(this@KodgirTileService, forceToggle = true)
+            }
             val enabled = OtpStore.isAutoCopyEnabled(this@KodgirTileService)
             tile.state = when {
                 !hasAccess -> Tile.STATE_UNAVAILABLE

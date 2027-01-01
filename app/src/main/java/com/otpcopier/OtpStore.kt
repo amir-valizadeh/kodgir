@@ -30,6 +30,7 @@ object OtpStore {
     private val KEY_AUTO_COPY_ENABLED = booleanPreferencesKey("auto_copy_enabled")
     private val KEY_AUTO_CLEAR_CLIPBOARD = booleanPreferencesKey("auto_clear_clipboard")
     private val KEY_AUTO_MARK_READ = booleanPreferencesKey("auto_mark_read")
+    private val KEY_KEEP_ALIVE_NOTIFICATION = booleanPreferencesKey("keep_alive_notification")
     private val KEY_RECENT_CODES_JSON = stringPreferencesKey("recent_codes_json")
     private val KEY_MUTED_PACKAGES_JSON = stringPreferencesKey("muted_packages_json")
 
@@ -46,6 +47,11 @@ object OtpStore {
     fun autoMarkReadFlow(context: Context): Flow<Boolean> =
         context.applicationContext.otpDataStore.data.map { prefs ->
             prefs[KEY_AUTO_MARK_READ] ?: false
+        }
+
+    fun keepAliveNotificationFlow(context: Context): Flow<Boolean> =
+        context.applicationContext.otpDataStore.data.map { prefs ->
+            prefs[KEY_KEEP_ALIVE_NOTIFICATION] ?: false
         }
 
     fun recentCodesFlow(context: Context): Flow<List<OtpRecord>> =
@@ -82,6 +88,12 @@ object OtpStore {
     suspend fun setAutoMarkRead(context: Context, enabled: Boolean) {
         context.applicationContext.otpDataStore.edit { prefs ->
             prefs[KEY_AUTO_MARK_READ] = enabled
+        }
+    }
+
+    suspend fun setKeepAliveNotification(context: Context, enabled: Boolean) {
+        context.applicationContext.otpDataStore.edit { prefs ->
+            prefs[KEY_KEEP_ALIVE_NOTIFICATION] = enabled
         }
     }
 
